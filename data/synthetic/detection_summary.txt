@@ -1,0 +1,26 @@
+AMR Sentinel — Fixed-Threshold Baseline Detector Results
+=========================================================
+SYNTHETIC DATA NOTICE: all records are programmatically generated.
+No real patient data is used.
+
+DISCLAIMER: The fixed-threshold detector is a deliberately simple
+baseline comparison method. Threshold crossings are NOT confirmed
+outbreaks or clinically validated alerts.
+
+Scenario : stable
+  Threshold (experimental) : 0.3000
+  Total rows               : 360
+  Scored                   : 348
+  Skipped (missing)        : 12
+  Invalid                  : 0
+  Alerts fired             : 96
+  Alert rate (scored only) : 0.2759
+
+Scenario : sustained_shift
+  Threshold (experimental) : 0.3000
+  Total rows               : 360
+  Scored                   : 348
+  Skipped (missing)        : 12
+  Invalid                  : 0
+  Alerts fired             : 150
+  Alert rate (scored only) : 0.4310

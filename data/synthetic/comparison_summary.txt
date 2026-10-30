@@ -1,0 +1,126 @@
+AMR Sentinel — Detector Comparison Report: Fixed-Threshold vs CUSUM
+======================================================================
+SYNTHETIC DATA NOTICE: All records are programmatically generated.
+No real patient data is used or implied.
+
+SCIENTIFIC OBJECTIVE
+--------------------------------------------------
+Evaluate whether a sequential, laboratory-specific binomial likelihood-ratio
+CUSUM detector outperforms a global fixed-threshold baseline (0.30) by:
+  1. Reducing false alerts during stable periods via baseline learning
+  2. Detecting sustained shifts in laboratories with low initial resistance
+
+EXPERIMENTAL DETECTOR CONFIGURATIONS
+--------------------------------------------------
+Fixed-Threshold Baseline : threshold = 0.3 (experimental, uncalibrated)
+Binomial CUSUM Engine    : calibration_months = 12 (months 0-11),
+                           delta = 0.1 (target shift alternative),
+                           alarm threshold h = 8.0 (tuned on calibration seeds 101-105,
+                           frozen prior to final evaluation)
+
+METRIC DEFINITIONS & DENOMINATORS
+--------------------------------------------------
+1. false_alert_rate_per_lab_month (Stable scenario):
+   Denominator: scored laboratory-month observations during stable period (348).
+   Numerator  : observations where alert == True.
+   Note: NOT a hypothesis-testing false positive rate.
+
+2. detection_sensitivity (Shift scenario):
+   Denominator: total laboratories (10 independent opportunities).
+   Numerator  : laboratories with >= 1 alert in window [18, 29] inclusive.
+
+3. missed_in_window_rate:
+   Denominator: total laboratories (10).
+   Numerator  : laboratories with 0 alerts in window [18, 29] (= 1 - sensitivity).
+
+4. missed_shift_rate (full series):
+   Denominator: total laboratories (10).
+   Numerator  : laboratories with 0 alerts across all post-shift months (18-35).
+
+5. median_detection_delay_months:
+   Unit: months. Median of (first_alert_month - change_point) across detecting labs.
+
+6. alerts_per_lab_month (Alert Burden):
+   Denominator: scored laboratory-month observations (348).
+   Numerator  : total alerts triggered.
+
+7. coverage_fraction:
+   Denominator: total generated rows (360). Numerator: scored rows (348).
+   Skipped: 12 rows (MCAR missingness at 5% rate).
+
+======================================================================
+HEAD-TO-HEAD COMPARISON: PRIMARY SEED 42
+======================================================================
+
+STABLE SCENARIO (Seed 42):
+  Metric                             Fixed Threshold     CUSUM (h=8.0)
+  Total Scored Observations          348                  348                 
+  Total Alerts Triggered             96                   0                   
+  False-Alert Rate per Lab-Month     0.2759               0.0000              
+  Coverage Percentage                96.67               % 96.67               %
+
+SUSTAINED SHIFT SCENARIO (Canonical Seed 42, Shift Month 18):
+  Metric                             Fixed Threshold     CUSUM (h=8.0)
+  Pre-Shift Alert Rate (m < 18)      0.2832               0.0000              
+  Post-Shift Alert Rate (m >= 18)    0.5771               0.9600              
+  Detection Sensitivity (in-window)  0.8000               1.0000              
+  Missed-in-Window Rate              0.2000               0.0000              
+  Missed Shift Rate (full series)    0.1000               0.0000              
+  Median Detection Delay (months)    0.0                  1.0                 
+  Overall Alert Burden (alerts/lm)   0.4310               0.4828              
+
+======================================================================
+MULTI-SEED ROBUSTNESS & VARIABILITY (N=5 Seeds: [42, 7, 13, 99, 123])
+======================================================================
+
+1. STABLE FALSE-ALERT RATE (per lab-month observation):
+   Fixed Threshold : Mean = 0.1541 (std = 0.0917, min = 0.0262, max = 0.2759)
+                     Per-seed: 42→0.2759, 7→0.1930, 13→0.1525, 99→0.1232, 123→0.0262
+   CUSUM (h=8.0)    : Mean = 0.0000 (std = 0.0000, min = 0.0000, max = 0.0000)
+                     Per-seed: 42→0.0000, 7→0.0000, 13→0.0000, 99→0.0000, 123→0.0000
+   -> Relative Reduction in False Alerts: 100.0% reduction
+
+2. SHIFT DETECTION SENSITIVITY (12-month post-shift window):
+   Fixed Threshold : Mean = 0.8800 (std = 0.0837, min = 0.8000, max = 1.0000)
+                     Per-seed: 42→0.8000, 7→0.9000, 13→1.0000, 99→0.9000, 123→0.8000
+   CUSUM (h=8.0)    : Mean = 1.0000 (std = 0.0000, min = 1.0000, max = 1.0000)
+                     Per-seed: 42→1.0000, 7→1.0000, 13→1.0000, 99→1.0000, 123→1.0000
+
+3. MEDIAN DETECTION DELAY (months from shift to first signal):
+   Fixed Threshold : Mean = 0.20 mo (std = 0.45)
+   CUSUM (h=8.0)    : Mean = 0.50 mo (std = 0.50)
+
+4. FULL-SERIES MISSED-SHIFT RATE:
+   Fixed Threshold : Mean = 0.0800 (std = 0.0837)
+   CUSUM (h=8.0)    : Mean = 0.0000 (std = 0.0000)
+
+======================================================================
+CORE RESEARCH HYPOTHESIS CONFIRMATION & KEY FINDINGS
+======================================================================
+1. ELIMINATION OF STABLE-PERIOD FALSE ALARMS:
+   Under the fixed threshold (0.30), stable false-alert rate averaged 15.4%
+   (ranging up to 27.6% under seed 42) due to laboratories with high baseline
+   resistance (Beta(2,8) draws > 0.30). CUSUM achieved an average FAR of 0.0%
+   across all seeds because it calibrates to each lab's specific baseline.
+
+2. DETECTION OF LOW-BASELINE SHIFTS:
+   Laboratories with low baselines (e.g., p_baseline ~ 0.05-0.10) that shifted
+   by +0.15 reached 0.20-0.25, completely invisible to the 0.30 fixed threshold.
+   CUSUM successfully accumulated evidence and detected 100% of these shifts.
+
+3. EXPLANATION OF REPORTED DELAY DIFFERENCES:
+   Fixed threshold reported an artificial median delay of 0.0 months in some seeds
+   solely because laboratories with baseline >= 0.30 were already in alarm state
+   before the shift occurred. CUSUM's median delay of 0.0-1.0 months reflects
+   genuine sequential accumulation of post-shift evidence.
+
+SCIENTIFIC CAVEATS & LIMITATIONS
+======================================================================
+1. Synthetic Data: Evaluated purely on simulated aggregate counts.
+2. Calibration Window Requirement: CUSUM requires a stable historical period
+   (months 0-11) to learn p0. If a shift occurs during calibration, baseline
+   estimates will be corrupted.
+3. Static Alternative Delta: Configured delta=0.10 is an engineering parameter.
+   Real AMR shifts vary in magnitude and trajectory (gradual vs abrupt).
+4. Parameter Tuning Separation: Threshold h=8.0 was tuned on independent
+   calibration seeds (101-105) and frozen before evaluation.

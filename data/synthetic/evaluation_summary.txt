@@ -1,0 +1,251 @@
+AMR Sentinel — Fixed-Threshold Detector Evaluation Report
+============================================================
+SYNTHETIC DATA NOTICE: all records are programmatically generated.
+No real patient data is used.
+
+SCIENTIFIC DISCLAIMERS
+----------------------------------------
+* Threshold (0.30) is an experimental engineering parameter,
+  NOT a clinically validated warning level.
+* 'False-alert rate' = fraction of stable-period SCORED lab-month
+  observations exceeding the threshold.  NOT a false-positive rate
+  in a statistical hypothesis-testing sense.
+* Detection sensitivity is assessed at the laboratory level, not
+  the lab-month level.  One detection event per lab per shift.
+* A single threshold crossing does NOT confirm sustained AMR change.
+* All results are from SYNTHETIC data and do not demonstrate
+  clinical effectiveness.
+
+SKIPPED RECORDS EXPLANATION
+----------------------------------------
+Both scenarios use master seed=42 and missing_rate=0.05.
+The MCAR mechanism is seeded independently (seed_missing derived from
+seed=42).  With 360 rows, expected missing ~ 0.05*360=18; the random
+draw produced exactly 12 missing rows in both scenarios.
+Both scenarios share the same missing-row seed, so the same 12
+(lab, month) pairs are missing in both:
+  LAB_02×7, LAB_02×18, LAB_03×28, LAB_03×33, LAB_04×10,
+  LAB_05×0, LAB_05×10, LAB_07×33, LAB_08×12, LAB_08×26,
+  LAB_09×7, LAB_09×16.
+These are NOT artificially introduced; they result from MCAR draws.
+Note: LAB_02×18 is month 18, the change-point; its missingness
+  reduces post-shift scored observations for LAB_02 by 1.
+
+METRIC DEFINITIONS
+----------------------------------------
+All denominators are stated explicitly.
+
+  false_alert_rate_per_lab_month
+    = n_alerts_stable_period / n_scored_stable_period_obs
+    Denominator: scored lab-month observations with no true change.
+    NOT a hypothesis-test false-positive rate.
+
+  detection_sensitivity
+    = n_labs_with_≥1_alert_in_window / n_labs
+    Denominator: n_labs (lab-level, not lab-month).
+    Window: [18, 29] inclusive.
+
+  missed_shift_rate
+    = n_labs_with_0_post_shift_alerts / n_labs
+    Post-shift = any month >= change_point, entire series.
+
+  median_detection_delay_months
+    = median(first_alert_month - change_point)
+    across labs that produced ≥1 post-shift alert.
+    Unit: months.
+
+  alerts_per_lab_month
+    = total_alerts / n_scored_rows (all observations).
+
+  coverage_fraction
+    = n_scored_rows / n_total_rows.
+
+============================================================
+PRIMARY SEED RESULTS (seed=42)
+============================================================
+
+--- STABLE SCENARIO ---
+  Seed                          : 42
+  Label                         : stable_seed42
+  Total lab-month observations  : 360
+  Scored                        : 348  (denominator for all lab-month metrics)
+  Skipped (MCAR missing)        : 12
+  Invalid                       : 0
+  Coverage fraction             : 0.9667  (348/360)
+  Alerts fired                  : 96
+  False-alert rate [per lab-month, scored obs, no true change] : 0.2759
+    NOTE: 'false-alert rate' here = fraction of stable-period
+    scored observations exceeding threshold.  It is NOT a
+    false-positive rate in a statistical hypothesis-testing sense.
+  Skipped/invalid reasons:
+     12  missing data: n_tested or n_resistant is NaN
+
+--- SUSTAINED SHIFT SCENARIO (CANONICAL SAVED OUTPUT: CHANGE-POINT MONTH 18) ---
+  Seed                          : 42
+  Label                         : shift_seed42
+  Change-point (ground truth)   : month 18
+  Shift magnitude (ground truth): delta=0.150
+  Detection window              : 12 months [months 18–29]
+
+  == Coverage ==
+  Total lab-month observations  : 360
+  Scored                        : 348
+  Skipped (MCAR missing)        : 12
+  Invalid                       : 0
+  Coverage fraction             : 0.9667  (348/360)
+
+  == Pre-shift period (month < 18) ==
+  Scored pre-shift observations : 173
+  Alerts pre-shift              : 49
+  Alert rate pre-shift          : 0.2832  (49/173)
+    Note: pre-shift alerts include observations from labs with
+    high baseline resistance (e.g., LAB_02 p~0.39, LAB_09 p~0.38)
+    that may exceed the threshold even without a true shift.
+
+  == Post-shift period (month >= 18) ==
+  Scored post-shift observations: 175
+  Alerts post-shift             : 101
+  Alert rate post-shift         : 0.5771  (101/175)
+
+  == Lab-level change-detection (unit: laboratory) ==
+  Denominator: 10 laboratories
+  Labs detecting in window      : 8/10
+  Detection sensitivity (window): 0.8000
+    (≥1 alert in detection window per lab / n_labs)
+    CAUTION: a single threshold crossing does NOT confirm a
+    sustained change. The detector has no memory.
+  Missed-in-window rate         : 0.2000  (2/10 labs; complement of sensitivity)
+  Labs detecting any post-shift : 9/10
+  Missed-shift rate (full series): 0.1000  (1/10 labs never alerted post-shift)
+    Note: Missed-in-window (0.20) vs. full-series missed (0.10):
+    Difference represents laboratories alerting late (after window expired but before series end).
+  Median detection delay        : 0.0 months
+    (first post-shift alert month - change_point, across detecting labs)
+
+  == Alert burden ==
+  Alerts per lab-month (scored) : 0.4310
+  First post-shift alert per lab:
+    LAB_01: month 25 (+7mo)
+    LAB_02: month 19 (+1mo)
+    LAB_03: month 18 (+0mo)
+    LAB_04: month 18 (+0mo)
+    LAB_05: month 18 (+0mo)
+    LAB_06: month - (never)
+    LAB_07: month 32 (+14mo)
+    LAB_08: month 18 (+0mo)
+    LAB_09: month 18 (+0mo)
+    LAB_10: month 20 (+2mo)
+  Skipped/invalid reasons:
+     12  missing data: n_tested or n_resistant is NaN
+
+--- SUSTAINED SHIFT SCENARIO (SIMULATED CHANGE AT MONTH 24) ---
+  Seed                          : 42
+  Label                         : shift_month24_seed42
+  Change-point (ground truth)   : month 24
+  Shift magnitude (ground truth): delta=0.150
+  Detection window              : 12 months [months 24–35]
+
+  == Coverage ==
+  Total lab-month observations  : 360
+  Scored                        : 348
+  Skipped (MCAR missing)        : 12
+  Invalid                       : 0
+  Coverage fraction             : 0.9667  (348/360)
+
+  == Pre-shift period (month < 24) ==
+  Scored pre-shift observations : 232
+  Alerts pre-shift              : 65
+  Alert rate pre-shift          : 0.2802  (65/232)
+    Note: pre-shift alerts include observations from labs with
+    high baseline resistance (e.g., LAB_02 p~0.39, LAB_09 p~0.38)
+    that may exceed the threshold even without a true shift.
+
+  == Post-shift period (month >= 24) ==
+  Scored post-shift observations: 116
+  Alerts post-shift             : 72
+  Alert rate post-shift         : 0.6207  (72/116)
+
+  == Lab-level change-detection (unit: laboratory) ==
+  Denominator: 10 laboratories
+  Labs detecting in window      : 8/10
+  Detection sensitivity (window): 0.8000
+    (≥1 alert in detection window per lab / n_labs)
+    CAUTION: a single threshold crossing does NOT confirm a
+    sustained change. The detector has no memory.
+  Missed-in-window rate         : 0.2000  (2/10 labs; complement of sensitivity)
+  Labs detecting any post-shift : 8/10
+  Missed-shift rate (full series): 0.2000  (2/10 labs never alerted post-shift)
+    Note: Missed-in-window (0.20) vs. full-series missed (0.20):
+    Difference represents laboratories alerting late (after window expired but before series end).
+  Median detection delay        : 0.0 months
+    (first post-shift alert month - change_point, across detecting labs)
+
+  == Alert burden ==
+  Alerts per lab-month (scored) : 0.3937
+  First post-shift alert per lab:
+    LAB_01: month 25 (+1mo)
+    LAB_02: month 24 (+0mo)
+    LAB_03: month 24 (+0mo)
+    LAB_04: month 24 (+0mo)
+    LAB_05: month 24 (+0mo)
+    LAB_06: month - (never)
+    LAB_07: month - (never)
+    LAB_08: month 24 (+0mo)
+    LAB_09: month 24 (+0mo)
+    LAB_10: month 25 (+1mo)
+  Skipped/invalid reasons:
+     12  missing data: n_tested or n_resistant is NaN
+
+============================================================
+MULTI-SEED VARIABILITY (n=5 seeds: [42, 7, 13, 99, 123])
+Threshold was NOT tuned on these seeds.
+============================================================
+
+  false_alert_rate_per_lab_month (stable scenario)
+    Mean : 0.1541
+    Std  : 0.0917
+    Min  : 0.0262
+    Max  : 0.2759
+    Per-seed: 42→0.2759, 7→0.1930, 13→0.1525, 99→0.1232, 123→0.0262
+
+  detection_sensitivity (shift scenario, window=12mo)
+    Mean : 0.8800
+    Std  : 0.0837
+    Min  : 0.8000
+    Max  : 1.0000
+    Per-seed: 42→0.8000, 7→0.9000, 13→1.0000, 99→0.9000, 123→0.8000
+
+  missed_shift_rate (shift scenario)
+    Mean : 0.0800
+    Std  : 0.0837
+    Min  : 0.0000
+    Max  : 0.2000
+    Per-seed: 42→0.1000, 7→0.0000, 13→0.0000, 99→0.1000, 123→0.2000
+
+  median_detection_delay_months (seeds with ≥1 detection)
+    Mean : 0.20
+    Std  : 0.45
+    Min  : 0.00
+    Max  : 1.00
+
+============================================================
+UNRESOLVED LIMITATIONS
+============================================================
+1. Missingness is MCAR; real AMR data often exhibits MNAR patterns.
+2. The shift is instantaneous and uniform across all labs.
+   Real shifts may be gradual, partial, or lab-specific.
+3. With only 10 labs and 36 months, metric variance is high.
+4. The threshold (0.30) was not calibrated against any clinical
+   outcome.  False-alert rates above 20% in stable scenarios
+   indicate the threshold is poorly placed for these data.
+5. Labs with high baseline resistance (LAB_02, LAB_03, LAB_05,
+   LAB_09) generate pre-shift alerts; sensitivity figures are
+   inflated by structural threshold proximity, not true shift
+   detection.
+6. A single threshold crossing is not a confirmed detection.
+   Change-point confirmation requires methods with memory (e.g.
+   CUSUM), which will be implemented in a subsequent milestone.
+7. Results from 5 seeds do not constitute a power analysis.
+   Variability across seeds reflects simulation stochasticity
+   and is not a substitute for a proper operating characteristics
+   analysis.

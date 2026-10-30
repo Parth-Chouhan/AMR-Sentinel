@@ -1,0 +1,22 @@
+AMR Sentinel — Synthetic Dataset Generation Report
+=======================================================
+SYNTHETIC DATA NOTICE: all records are programmatically
+generated. No real patient data is used.
+
+Scenario : stable
+  Rows   : 360
+  Labs   : 10
+  Months : 36
+  Missing n_tested rows : 12
+  Validation : PASSED
+  Saved observations -> data\synthetic\observations_stable.csv
+  Saved metadata     -> data\synthetic\metadata_stable.json
+
+Scenario : sustained_shift
+  Rows   : 360
+  Labs   : 10
+  Months : 36
+  Missing n_tested rows : 12
+  Validation : PASSED
+  Saved observations -> data\synthetic\observations_shift.csv
+  Saved metadata     -> data\synthetic\metadata_shift.json

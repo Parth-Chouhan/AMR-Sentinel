@@ -1,0 +1,212 @@
+# AMR Sentinel
+
+> **All data in this repository is entirely synthetic and generated programmatically.
+> No real patient records, clinical specimens, or identifiable health data are used or implied.**
+
+---
+
+## Project Goal
+
+AMR Sentinel investigates whether a data-quality-aware, uncertainty-calibrated surveillance engine can detect simulated changes in antimicrobial resistance (AMR) patterns more reliably than simple baseline methods when laboratory sample sizes vary and reports may be missing or delayed.
+
+This repository delivers:
+- **Milestone 1: Data Generation Foundation** (synthetic AMR surveillance data generator & validator)
+- **Milestone 2: Fixed-Threshold Baseline Detector** (naive point-in-time thresholding benchmark)
+- **Milestone 3: Rigorous Evaluation Framework & CUSUM Engine** (binomial likelihood-ratio CUSUM change detector, multi-seed comparative evaluation)
+- **Milestone 4: CUSUM Robustness & Stress Testing** (gradual ramps, calibration contamination, volume heterogeneity, systematic MNAR missingness, and delta sensitivity analysis)
+- **Milestone 5: Baseline Integrity and Calibration Engine** (statistical historical validation, completeness screening, weighted logistic trend detection, profile likelihood-ratio change-point testing, and Wilson score uncertainty intervals)
+- **Milestone 5.1: Scientific and Statistical Audit** (Bonferroni multiple-testing correction for change-point scan, analytical Fisher information for trend standard errors, expanded contamination sensitivity grid, strict baseline mode, false review analysis — 230 tests passing)
+- **Milestone 6: End-to-End Integrated Research Evaluation Framework** (paired multi-strategy benchmarking across 15 scenarios and 30 independent evaluation seeds, comparing Fixed-Threshold, Unscreened CUSUM, Integrity-Gated CUSUM, and Review Override arms — 240 tests passing)
+
+---
+
+## Project Structure
+
+```
+amr-sentinel/
+  data/synthetic/                        # Generated synthetic datasets & evaluation outputs
+    observations_stable.csv              # Observations without ground truth (stable)
+    observations_shift.csv               # Observations without ground truth (sustained shift)
+    metadata_stable.json                 # Ground-truth simulation parameters (stable)
+    metadata_shift.json                  # Ground-truth simulation parameters (sustained shift)
+    baseline_stable.csv                  # Milestone 5 Scenario 1 export
+    baseline_gradual_contamination.csv   # Milestone 5 Scenario 2 export
+    baseline_abrupt_contamination.csv    # Milestone 5 Scenario 3 export
+    baseline_low_volume.csv              # Milestone 5 Scenario 5 export
+    baseline_missing.csv                 # Milestone 5 Scenario 6 export
+    detection_results_stable.csv         # Fixed-threshold results (stable)
+    detection_results_shift.csv          # Fixed-threshold results (sustained shift)
+    cusum_detection_results_stable.csv   # CUSUM scored records (stable)
+    cusum_detection_results_shift.csv    # CUSUM scored records (sustained shift)
+    comparison_results.csv               # Flat tabular metrics for baseline vs CUSUM
+    comparison_summary.txt               # Head-to-head comparison report
+    comparison_plot.png                  # Comparative performance visual
+    stress_test_gradual.csv              # Stress Test 1: Gradual ramp metrics
+    stress_test_calibration.csv          # Stress Test 2: Calibration contamination metrics
+    stress_test_sample_size.csv          # Stress Test 3: Volume tiering metrics
+    stress_test_systematic_missing.csv   # Stress Test 4: Systematic MNAR metrics
+    stress_test_delta_sensitivity.csv    # Stress Test 5: Ground-truth delta metrics
+    robustness_summary.txt               # Milestone 4 Comprehensive Robustness Report
+    stress_plot_gradual.png              # Visual: Gradual shift delay & sensitivity
+    stress_plot_calibration.png          # Visual: Calibration bias & sensitivity drop
+    stress_plot_sample_size.png          # Visual: Performance by volume tier
+    stress_plot_systematic_missing.png   # Visual: MNAR coverage & delay
+    stress_plot_delta_sensitivity.png    # Visual: Sensitivity across shift deltas
+  experiments/results/                   # Milestone 5 Baseline Integrity Outputs
+    baseline_validation_summary.csv      # Laboratory-level validation diagnostics
+    baseline_acceptance_summary.csv      # Acceptance, Review, Rejection rates by scenario
+    baseline_estimation_summary.csv      # Parameter bias, MAE, and Wilson CI coverage
+    baseline_cusum_impact.csv            # Gating impact preventing corrupted baselines
+    baseline_validation_plot.png         # 4-panel figure: Acceptance, Bias, CI, Safeguards
+    baseline_integrity_report.txt        # Comprehensive synthesis report
+    contamination_sensitivity_grid.csv   # Milestone 5.1: Expanded contamination sensitivity matrix
+    contamination_sensitivity_plot.png   # Milestone 5.1: Contamination interception heatmaps
+    milestone_5_1_audit_report.md        # Milestone 5.1: Scientific audit report
+    milestone_6/                         # Milestone 6: Integrated Evaluation Outputs
+      integrated_run_metadata.json       # Pipeline run configuration & seed metadata
+      baseline_performance.csv           # Baseline integrity metrics across 450 runs
+      detection_performance.csv          # Detection metrics across 1800 strategy runs
+      coverage_performance.csv           # Monitoring coverage across all strategies
+      operational_performance.csv        # Execution timing & computational resource use
+      paired_strategy_comparison.csv     # Paired seed-level comparison matrix
+      scenario_summary.csv               # Aggregated scenario metrics with 95% CIs
+      seed_level_results.csv             # Full seed-level evaluation records
+      integrated_evaluation_report.md    # Comprehensive synthesis research report
+      plot_1_baseline_status_distribution.png
+      plot_2_shift_sensitivity_comparison.png
+      plot_3_false_alarm_rate_comparison.png
+      plot_4_detection_delay_comparison.png
+      plot_5_monitoring_coverage_comparison.png
+      plot_6_baseline_estimation_error.png
+      plot_7_missingness_impact.png
+      plot_8_sample_volume_impact.png
+      plot_9_sensitivity_vs_coverage_tradeoff.png
+      plot_10_paired_seed_comparison.png
+  src/
+    generator.py                         # SyntheticAMRGenerator — reproducible data generation
+    stress_scenarios.py                  # Stress testing scenario generators (ramps, MNAR, tiers)
+    validator.py                         # DataValidator — post-hoc integrity checks
+    detector_threshold.py                # FixedThresholdDetector — naive baseline detector
+    detector_cusum.py                    # CUSUMDetector — laboratory-specific binomial CUSUM
+    baseline_estimator.py                # BaselineResult & WilsonScoreInterval calculations
+    baseline_integrity.py                # BaselineIntegrityEngine — trends, change-points, status
+    evaluator.py                         # DetectorEvaluator — post-hoc ground-truth comparison
+    integrated_pipeline.py               # IntegratedSurveillancePipeline — 4-strategy orchestrator
+    integrated_evaluator.py              # IntegratedEvaluator — unified post-hoc evaluation
+  experiments/
+    generate_dataset.py                  # Reproduce canonical synthetic datasets
+    run_threshold_detector.py            # Execute fixed-threshold detection experiment
+    run_evaluation.py                    # Execute fixed-threshold evaluation framework
+    run_cusum_comparison.py              # Execute head-to-head detector comparison
+    run_stress_testing.py                # Execute all 5 stress testing experiments
+    run_baseline_validation.py           # Execute Milestone 5 Baseline Integrity suite
+    run_contamination_sensitivity.py     # Execute Milestone 5.1 contamination sensitivity grid
+    run_integrated_evaluation.py         # Execute Milestone 6 Integrated Evaluation suite (450 runs)
+  tests/
+    test_generator.py                    # Generator & schema test suite (53 tests)
+    test_stress_scenarios.py             # Stress generator test suite (9 tests)
+    test_detector_threshold.py           # Threshold detector test suite (48 tests)
+    test_detector_cusum.py               # CUSUM detector test suite (36 tests)
+    test_baseline_estimator.py           # Wilson CI & baseline result tests (5 tests)
+    test_baseline_integrity.py           # Trend/change-point/integrity engine tests (15 tests)
+    test_evaluator.py                    # Evaluator & metric test suite (59 tests)
+    test_audit_milestone_5_1.py          # Milestone 5.1 audit tests (5 tests)
+    test_integrated_pipeline.py          # Milestone 6 integrated pipeline tests (6 tests)
+    test_integrated_evaluator.py         # Milestone 6 integrated evaluator tests (4 tests)
+  requirements.txt
+  README.md
+```
+
+---
+
+## Baseline Integrity & Calibration Engine (Milestone 5)
+
+The Baseline Integrity Engine resolves the critical vulnerability uncovered in Milestone 4: **calibration contamination**. In standard surveillance pipelines, changes occurring during historical calibration elevate baseline estimates ($p_0$), blinding downstream sequential detectors. The engine statistically audits calibration data before baseline adoption.
+
+### 1. Statistical Methodology
+
+1. **Pooled Baseline & Wilson Score Interval**:
+   $$p_0 = \frac{\sum_{t \in \text{calib}} r_{i}(t)}{\sum_{t \in \text{calib}} n_{i}(t)}$$
+   Uncertainty is quantified using 95% Wilson score confidence intervals (not exact Clopper-Pearson), accommodating boundary probabilities ($p \to 0$ or $1$) without normal approximation breakdown.
+2. **Weighted Binomial Logistic Regression (Trend Test)**:
+   $$\text{logit}(p_t) = \beta_0 + \beta_1 \cdot t, \quad \text{weighted by } n_t$$
+   Maximum-likelihood estimation via Fisher scoring identifies monotonic upward or downward trends ($\alpha = 0.05$).
+3. **Profile Likelihood-Ratio Change-Point Screening**:
+   Scans candidate split months $\tau \in [1, T-2]$ comparing $H_0: p_1 = p_2$ against $H_1: p_1 \ne p_2$:
+   $$\text{LRT} = 2 \left( \ell(\hat{p}_1, \hat{p}_2) - \ell(\hat{p}_{\text{pool}}) \right) \sim \chi^2_1$$
+   Bonferroni-adjusted for $M = K-3$ candidate split points: $p_{\text{adj}} = \min(1, M \cdot p_{\text{raw}})$.
+4. **Data Completeness & Volume Sufficiency**:
+   - Enforces minimum valid observations ($\ge 6$ of 12 months) and minimum coverage ($\ge 75\%$).
+   - Flags small-sample uncertainty when pooled tested count $< 100$ or CI width $> 0.25$.
+
+### 2. Status Decision Rules
+
+- **`ACCEPTED`**: Clean, stationary calibration period with $\ge 75\%$ coverage, $\ge 100$ isolates, no statistically significant trend ($\alpha=0.05$), and no detected abrupt change point ($\alpha=0.05$). Approved for automated CUSUM monitoring.
+- **`REVIEW`**: Statistically ambiguous series exhibiting significant increasing/decreasing trends, detected historical shifts, low sample volume, or wide confidence intervals. Diagnostic baselines are computed but prohibited from initializing automated CUSUM monitoring without human review.
+- **`REJECTED`**: Insufficient observations ($<6$ months), coverage $<75\%$, zero tested isolates, duplicate calendar records, or structural data corruption. Baseline estimation is suppressed.
+
+---
+
+## Experimental Validation Findings
+
+Evaluated across 8 historical calibration conditions across 5 independent random seeds (`[42, 7, 13, 99, 123]`):
+
+| Historical Scenario | Acceptance Rate | Review Rate | Rejection Rate | Baseline Estimation Bias | Surveillance Outcome |
+|---|---|---|---|---|---|
+| **1. Stable Baseline** | **98.0%** | 2.0% | 0.0% | $+0.0005$ (MAE: 0.0067) | Clean baselines admitted to CUSUM |
+| **2. Gradual Contamination** | 2.0% | **98.0%** | 0.0% | $+0.0659$ (MAE: 0.0659) | **98% intercepted** by trend test |
+| **3. Abrupt Shift at m=5** | **0.0%** | **100.0%** | 0.0% | $+0.0869$ (MAE: 0.0869) | **100% intercepted** by change-point scan |
+| **4. High Volume Variance** | 90.0% | 10.0% | 0.0% | $-0.0000$ (MAE: 0.0173) | Noisy series flagged for review |
+| **5. Low Volume ($\mu=15$)** | 70.0% | 30.0% | 0.0% | $+0.0006$ (MAE: 0.0280) | Small sample uncertainty flagged |
+| **6. Missing Historical Data (25%)** | 64.0% | 4.0% | 32.0% | $+0.0009$ (MAE: 0.0077) | Low coverage series rejected |
+| **7. Short History (5 Months)** | **0.0%** | 0.0% | **100.0%** | N/A (all rejected) | Hard threshold enforced |
+
+---
+
+## Reproduce Experiments
+
+### 1. Run Baseline Integrity & Calibration Suite
+```bash
+python experiments/run_baseline_validation.py
+```
+Outputs tabular summaries and multi-panel figures in `experiments/results/` and scenario datasets in `data/synthetic/`.
+
+### 2. Run Stress Testing Suite
+```bash
+python experiments/run_stress_testing.py
+```
+
+### 3. Run Milestone 6 Integrated Evaluation Suite (450 paired runs)
+```bash
+python experiments/run_integrated_evaluation.py
+```
+Outputs tabular summaries and 10 plots in `experiments/results/milestone_6/`.
+
+### 4. Run Automated Tests
+```bash
+pytest tests/ -v
+```
+**240 tests passing** across 10 test suites:
+- `tests/test_generator.py` (53 tests)
+- `tests/test_stress_scenarios.py` (9 tests)
+- `tests/test_detector_threshold.py` (48 tests)
+- `tests/test_detector_cusum.py` (36 tests)
+- `tests/test_baseline_estimator.py` (5 tests)
+- `tests/test_baseline_integrity.py` (15 tests)
+- `tests/test_evaluator.py` (59 tests)
+- `tests/test_audit_milestone_5_1.py` (5 tests)
+- `tests/test_integrated_pipeline.py` (6 tests)
+- `tests/test_integrated_evaluator.py` (4 tests)
+
+---
+
+## Scientific Safeguards & Research Integrity
+
+1. **Synthetic Data**: All observations are generated programmatically for algorithm stress testing.
+2. **No Ground Truth Leakage**: Baselines, trends, and change points are computed strictly from observed aggregate counts (`lab_id, month, n_tested, n_resistant`). Simulation metadata is never accessed.
+3. **Wilson Score Interval Assumption**: Assumes independent Bernoulli trials; intervals do not capture clustering or overdispersion.
+4. **REVIEW Interpretation**: REVIEW status denotes statistical ambiguity, not definitive contamination. It is designed to prompt epidemiologist review.
+
+---
+
+*AMR Sentinel · Advanced Agentic Surveillance · Not for clinical use.*

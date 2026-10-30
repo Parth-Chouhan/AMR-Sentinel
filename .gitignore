@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Pytest cache
+.pytest_cache/
+
+# OS artifacts
+.DS_Store
+Thumbs.db

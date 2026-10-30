@@ -1,0 +1,361 @@
+lab_id,month,n_tested,n_resistant,observed_proportion,threshold,alert,disposition,reason
+LAB_01,0,362.0,48.0,0.13259668508287292,0.3,False,scored,
+LAB_01,1,123.0,16.0,0.13008130081300814,0.3,False,scored,
+LAB_01,2,108.0,19.0,0.17592592592592593,0.3,False,scored,
+LAB_01,3,155.0,21.0,0.13548387096774195,0.3,False,scored,
+LAB_01,4,549.0,86.0,0.15664845173041894,0.3,False,scored,
+LAB_01,5,164.0,19.0,0.11585365853658537,0.3,False,scored,
+LAB_01,6,267.0,39.0,0.14606741573033707,0.3,False,scored,
+LAB_01,7,268.0,42.0,0.15671641791044777,0.3,False,scored,
+LAB_01,8,331.0,45.0,0.13595166163141995,0.3,False,scored,
+LAB_01,9,180.0,25.0,0.1388888888888889,0.3,False,scored,
+LAB_01,10,194.0,23.0,0.11855670103092783,0.3,False,scored,
+LAB_01,11,270.0,39.0,0.14444444444444443,0.3,False,scored,
+LAB_01,12,240.0,39.0,0.1625,0.3,False,scored,
+LAB_01,13,362.0,78.0,0.2154696132596685,0.3,False,scored,
+LAB_01,14,200.0,34.0,0.17,0.3,False,scored,
+LAB_01,15,310.0,34.0,0.10967741935483871,0.3,False,scored,
+LAB_01,16,225.0,35.0,0.15555555555555556,0.3,False,scored,
+LAB_01,17,329.0,54.0,0.1641337386018237,0.3,False,scored,
+LAB_01,18,132.0,33.0,0.25,0.3,False,scored,
+LAB_01,19,346.0,96.0,0.2774566473988439,0.3,False,scored,
+LAB_01,20,163.0,40.0,0.24539877300613497,0.3,False,scored,
+LAB_01,21,237.0,63.0,0.26582278481012656,0.3,False,scored,
+LAB_01,22,311.0,91.0,0.29260450160771706,0.3,False,scored,
+LAB_01,23,167.0,44.0,0.2634730538922156,0.3,False,scored,
+LAB_01,24,274.0,68.0,0.24817518248175183,0.3,False,scored,
+LAB_01,25,452.0,144.0,0.3185840707964602,0.3,True,scored,observed proportion 0.3186 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_01,26,141.0,41.0,0.2907801418439716,0.3,False,scored,
+LAB_01,27,307.0,98.0,0.31921824104234525,0.3,True,scored,observed proportion 0.3192 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_01,28,197.0,49.0,0.24873096446700507,0.3,False,scored,
+LAB_01,29,159.0,60.0,0.37735849056603776,0.3,True,scored,observed proportion 0.3774 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_01,30,201.0,71.0,0.35323383084577115,0.3,True,scored,observed proportion 0.3532 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_01,31,192.0,64.0,0.3333333333333333,0.3,True,scored,observed proportion 0.3333 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_01,32,210.0,63.0,0.3,0.3,True,scored,observed proportion 0.3000 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_01,33,314.0,87.0,0.2770700636942675,0.3,False,scored,
+LAB_01,34,482.0,149.0,0.3091286307053942,0.3,True,scored,observed proportion 0.3091 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_01,35,288.0,84.0,0.2916666666666667,0.3,False,scored,
+LAB_02,0,262.0,107.0,0.4083969465648855,0.3,True,scored,observed proportion 0.4084 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,1,174.0,69.0,0.39655172413793105,0.3,True,scored,observed proportion 0.3966 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,2,148.0,64.0,0.43243243243243246,0.3,True,scored,observed proportion 0.4324 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,3,206.0,80.0,0.3883495145631068,0.3,True,scored,observed proportion 0.3883 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,4,154.0,57.0,0.37012987012987014,0.3,True,scored,observed proportion 0.3701 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,5,362.0,132.0,0.36464088397790057,0.3,True,scored,observed proportion 0.3646 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,6,230.0,89.0,0.3869565217391304,0.3,True,scored,observed proportion 0.3870 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,7,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_02,8,159.0,61.0,0.3836477987421384,0.3,True,scored,observed proportion 0.3836 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,9,142.0,52.0,0.36619718309859156,0.3,True,scored,observed proportion 0.3662 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,10,123.0,52.0,0.42276422764227645,0.3,True,scored,observed proportion 0.4228 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,11,153.0,61.0,0.39869281045751637,0.3,True,scored,observed proportion 0.3987 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,12,182.0,80.0,0.43956043956043955,0.3,True,scored,observed proportion 0.4396 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,13,125.0,48.0,0.384,0.3,True,scored,observed proportion 0.3840 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,14,276.0,110.0,0.39855072463768115,0.3,True,scored,observed proportion 0.3986 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,15,409.0,159.0,0.38875305623471884,0.3,True,scored,observed proportion 0.3888 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,16,248.0,99.0,0.39919354838709675,0.3,True,scored,observed proportion 0.3992 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,17,127.0,46.0,0.36220472440944884,0.3,True,scored,observed proportion 0.3622 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,18,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_02,19,270.0,157.0,0.5814814814814815,0.3,True,scored,observed proportion 0.5815 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,20,205.0,114.0,0.5560975609756098,0.3,True,scored,observed proportion 0.5561 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,21,184.0,105.0,0.5706521739130435,0.3,True,scored,observed proportion 0.5707 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,22,328.0,164.0,0.5,0.3,True,scored,observed proportion 0.5000 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,23,220.0,119.0,0.5409090909090909,0.3,True,scored,observed proportion 0.5409 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,24,96.0,56.0,0.5833333333333334,0.3,True,scored,observed proportion 0.5833 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,25,200.0,103.0,0.515,0.3,True,scored,observed proportion 0.5150 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,26,317.0,171.0,0.5394321766561514,0.3,True,scored,observed proportion 0.5394 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,27,150.0,90.0,0.6,0.3,True,scored,observed proportion 0.6000 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,28,56.0,29.0,0.5178571428571429,0.3,True,scored,observed proportion 0.5179 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,29,198.0,107.0,0.5404040404040404,0.3,True,scored,observed proportion 0.5404 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,30,199.0,115.0,0.5778894472361809,0.3,True,scored,observed proportion 0.5779 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,31,238.0,127.0,0.5336134453781513,0.3,True,scored,observed proportion 0.5336 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,32,167.0,90.0,0.5389221556886228,0.3,True,scored,observed proportion 0.5389 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,33,183.0,99.0,0.5409836065573771,0.3,True,scored,observed proportion 0.5410 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,34,263.0,149.0,0.5665399239543726,0.3,True,scored,observed proportion 0.5665 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_02,35,150.0,81.0,0.54,0.3,True,scored,observed proportion 0.5400 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,0,43.0,12.0,0.27906976744186046,0.3,False,scored,
+LAB_03,1,164.0,50.0,0.3048780487804878,0.3,True,scored,observed proportion 0.3049 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,2,330.0,107.0,0.3242424242424242,0.3,True,scored,observed proportion 0.3242 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,3,67.0,18.0,0.26865671641791045,0.3,False,scored,
+LAB_03,4,247.0,61.0,0.24696356275303644,0.3,False,scored,
+LAB_03,5,177.0,57.0,0.3220338983050847,0.3,True,scored,observed proportion 0.3220 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,6,144.0,41.0,0.2847222222222222,0.3,False,scored,
+LAB_03,7,195.0,51.0,0.26153846153846155,0.3,False,scored,
+LAB_03,8,272.0,81.0,0.2977941176470588,0.3,False,scored,
+LAB_03,9,443.0,130.0,0.29345372460496616,0.3,False,scored,
+LAB_03,10,261.0,85.0,0.32567049808429116,0.3,True,scored,observed proportion 0.3257 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,11,247.0,71.0,0.2874493927125506,0.3,False,scored,
+LAB_03,12,216.0,61.0,0.2824074074074074,0.3,False,scored,
+LAB_03,13,269.0,79.0,0.2936802973977695,0.3,False,scored,
+LAB_03,14,129.0,39.0,0.3023255813953488,0.3,True,scored,observed proportion 0.3023 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,15,217.0,66.0,0.30414746543778803,0.3,True,scored,observed proportion 0.3041 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,16,185.0,58.0,0.31351351351351353,0.3,True,scored,observed proportion 0.3135 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,17,328.0,97.0,0.29573170731707316,0.3,False,scored,
+LAB_03,18,91.0,38.0,0.4175824175824176,0.3,True,scored,observed proportion 0.4176 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,19,168.0,75.0,0.44642857142857145,0.3,True,scored,observed proportion 0.4464 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,20,183.0,77.0,0.4207650273224044,0.3,True,scored,observed proportion 0.4208 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,21,275.0,119.0,0.43272727272727274,0.3,True,scored,observed proportion 0.4327 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,22,230.0,109.0,0.47391304347826085,0.3,True,scored,observed proportion 0.4739 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,23,173.0,72.0,0.4161849710982659,0.3,True,scored,observed proportion 0.4162 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,24,243.0,121.0,0.49794238683127573,0.3,True,scored,observed proportion 0.4979 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,25,422.0,185.0,0.43838862559241704,0.3,True,scored,observed proportion 0.4384 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,26,311.0,146.0,0.4694533762057878,0.3,True,scored,observed proportion 0.4695 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,27,190.0,76.0,0.4,0.3,True,scored,observed proportion 0.4000 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,28,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_03,29,482.0,225.0,0.46680497925311204,0.3,True,scored,observed proportion 0.4668 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,30,303.0,137.0,0.4521452145214521,0.3,True,scored,observed proportion 0.4521 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,31,290.0,137.0,0.4724137931034483,0.3,True,scored,observed proportion 0.4724 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,32,231.0,95.0,0.41125541125541126,0.3,True,scored,observed proportion 0.4113 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,33,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_03,34,326.0,137.0,0.42024539877300615,0.3,True,scored,observed proportion 0.4202 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_03,35,255.0,121.0,0.4745098039215686,0.3,True,scored,observed proportion 0.4745 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,0,51.0,7.0,0.13725490196078433,0.3,False,scored,
+LAB_04,1,35.0,2.0,0.05714285714285714,0.3,False,scored,
+LAB_04,2,14.0,3.0,0.21428571428571427,0.3,False,scored,
+LAB_04,3,89.0,12.0,0.1348314606741573,0.3,False,scored,
+LAB_04,4,47.0,8.0,0.1702127659574468,0.3,False,scored,
+LAB_04,5,59.0,10.0,0.1694915254237288,0.3,False,scored,
+LAB_04,6,100.0,14.0,0.14,0.3,False,scored,
+LAB_04,7,101.0,18.0,0.1782178217821782,0.3,False,scored,
+LAB_04,8,40.0,9.0,0.225,0.3,False,scored,
+LAB_04,9,62.0,11.0,0.1774193548387097,0.3,False,scored,
+LAB_04,10,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_04,11,62.0,7.0,0.11290322580645161,0.3,False,scored,
+LAB_04,12,74.0,8.0,0.10810810810810811,0.3,False,scored,
+LAB_04,13,41.0,9.0,0.21951219512195122,0.3,False,scored,
+LAB_04,14,109.0,17.0,0.1559633027522936,0.3,False,scored,
+LAB_04,15,25.0,2.0,0.08,0.3,False,scored,
+LAB_04,16,124.0,24.0,0.1935483870967742,0.3,False,scored,
+LAB_04,17,77.0,16.0,0.2077922077922078,0.3,False,scored,
+LAB_04,18,100.0,38.0,0.38,0.3,True,scored,observed proportion 0.3800 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,19,65.0,16.0,0.24615384615384617,0.3,False,scored,
+LAB_04,20,25.0,5.0,0.2,0.3,False,scored,
+LAB_04,21,111.0,38.0,0.34234234234234234,0.3,True,scored,observed proportion 0.3423 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,22,83.0,33.0,0.39759036144578314,0.3,True,scored,observed proportion 0.3976 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,23,84.0,22.0,0.2619047619047619,0.3,False,scored,
+LAB_04,24,97.0,31.0,0.31958762886597936,0.3,True,scored,observed proportion 0.3196 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,25,80.0,25.0,0.3125,0.3,True,scored,observed proportion 0.3125 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,26,35.0,14.0,0.4,0.3,True,scored,observed proportion 0.4000 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,27,51.0,14.0,0.27450980392156865,0.3,False,scored,
+LAB_04,28,46.0,12.0,0.2608695652173913,0.3,False,scored,
+LAB_04,29,24.0,7.0,0.2916666666666667,0.3,False,scored,
+LAB_04,30,73.0,23.0,0.3150684931506849,0.3,True,scored,observed proportion 0.3151 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,31,58.0,17.0,0.29310344827586204,0.3,False,scored,
+LAB_04,32,37.0,15.0,0.40540540540540543,0.3,True,scored,observed proportion 0.4054 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,33,130.0,39.0,0.3,0.3,True,scored,observed proportion 0.3000 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,34,33.0,13.0,0.3939393939393939,0.3,True,scored,observed proportion 0.3939 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_04,35,50.0,19.0,0.38,0.3,True,scored,observed proportion 0.3800 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,0,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_05,1,230.0,83.0,0.36086956521739133,0.3,True,scored,observed proportion 0.3609 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,2,310.0,106.0,0.3419354838709677,0.3,True,scored,observed proportion 0.3419 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,3,95.0,26.0,0.2736842105263158,0.3,False,scored,
+LAB_05,4,190.0,63.0,0.33157894736842103,0.3,True,scored,observed proportion 0.3316 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,5,282.0,90.0,0.3191489361702128,0.3,True,scored,observed proportion 0.3191 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,6,83.0,22.0,0.26506024096385544,0.3,False,scored,
+LAB_05,7,194.0,65.0,0.33505154639175255,0.3,True,scored,observed proportion 0.3351 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,8,142.0,51.0,0.3591549295774648,0.3,True,scored,observed proportion 0.3592 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,9,179.0,50.0,0.27932960893854747,0.3,False,scored,
+LAB_05,10,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_05,11,309.0,98.0,0.31715210355987056,0.3,True,scored,observed proportion 0.3172 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,12,250.0,74.0,0.296,0.3,False,scored,
+LAB_05,13,213.0,57.0,0.2676056338028169,0.3,False,scored,
+LAB_05,14,150.0,41.0,0.2733333333333333,0.3,False,scored,
+LAB_05,15,158.0,49.0,0.310126582278481,0.3,True,scored,observed proportion 0.3101 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,16,252.0,80.0,0.31746031746031744,0.3,True,scored,observed proportion 0.3175 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,17,178.0,53.0,0.29775280898876405,0.3,False,scored,
+LAB_05,18,125.0,52.0,0.416,0.3,True,scored,observed proportion 0.4160 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,19,136.0,61.0,0.4485294117647059,0.3,True,scored,observed proportion 0.4485 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,20,141.0,67.0,0.475177304964539,0.3,True,scored,observed proportion 0.4752 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,21,95.0,47.0,0.49473684210526314,0.3,True,scored,observed proportion 0.4947 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,22,287.0,131.0,0.4564459930313589,0.3,True,scored,observed proportion 0.4564 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,23,197.0,96.0,0.4873096446700508,0.3,True,scored,observed proportion 0.4873 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,24,78.0,39.0,0.5,0.3,True,scored,observed proportion 0.5000 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,25,99.0,48.0,0.48484848484848486,0.3,True,scored,observed proportion 0.4848 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,26,57.0,21.0,0.3684210526315789,0.3,True,scored,observed proportion 0.3684 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,27,15.0,5.0,0.3333333333333333,0.3,True,scored,observed proportion 0.3333 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,28,176.0,84.0,0.4772727272727273,0.3,True,scored,observed proportion 0.4773 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,29,88.0,38.0,0.4318181818181818,0.3,True,scored,observed proportion 0.4318 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,30,123.0,56.0,0.45528455284552843,0.3,True,scored,observed proportion 0.4553 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,31,142.0,66.0,0.4647887323943662,0.3,True,scored,observed proportion 0.4648 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,32,87.0,49.0,0.5632183908045977,0.3,True,scored,observed proportion 0.5632 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,33,147.0,63.0,0.42857142857142855,0.3,True,scored,observed proportion 0.4286 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,34,116.0,45.0,0.3879310344827586,0.3,True,scored,observed proportion 0.3879 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_05,35,168.0,79.0,0.47023809523809523,0.3,True,scored,observed proportion 0.4702 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_06,0,49.0,1.0,0.02040816326530612,0.3,False,scored,
+LAB_06,1,40.0,2.0,0.05,0.3,False,scored,
+LAB_06,2,24.0,3.0,0.125,0.3,False,scored,
+LAB_06,3,57.0,1.0,0.017543859649122806,0.3,False,scored,
+LAB_06,4,75.0,5.0,0.06666666666666667,0.3,False,scored,
+LAB_06,5,91.0,8.0,0.08791208791208792,0.3,False,scored,
+LAB_06,6,115.0,9.0,0.0782608695652174,0.3,False,scored,
+LAB_06,7,61.0,4.0,0.06557377049180328,0.3,False,scored,
+LAB_06,8,37.0,2.0,0.05405405405405406,0.3,False,scored,
+LAB_06,9,87.0,6.0,0.06896551724137931,0.3,False,scored,
+LAB_06,10,84.0,4.0,0.047619047619047616,0.3,False,scored,
+LAB_06,11,200.0,9.0,0.045,0.3,False,scored,
+LAB_06,12,41.0,1.0,0.024390243902439025,0.3,False,scored,
+LAB_06,13,118.0,7.0,0.059322033898305086,0.3,False,scored,
+LAB_06,14,51.0,1.0,0.0196078431372549,0.3,False,scored,
+LAB_06,15,164.0,9.0,0.054878048780487805,0.3,False,scored,
+LAB_06,16,69.0,6.0,0.08695652173913043,0.3,False,scored,
+LAB_06,17,102.0,6.0,0.058823529411764705,0.3,False,scored,
+LAB_06,18,99.0,23.0,0.23232323232323232,0.3,False,scored,
+LAB_06,19,159.0,39.0,0.24528301886792453,0.3,False,scored,
+LAB_06,20,25.0,6.0,0.24,0.3,False,scored,
+LAB_06,21,121.0,28.0,0.23140495867768596,0.3,False,scored,
+LAB_06,22,69.0,17.0,0.2463768115942029,0.3,False,scored,
+LAB_06,23,171.0,41.0,0.23976608187134502,0.3,False,scored,
+LAB_06,24,57.0,9.0,0.15789473684210525,0.3,False,scored,
+LAB_06,25,73.0,14.0,0.1917808219178082,0.3,False,scored,
+LAB_06,26,95.0,18.0,0.18947368421052632,0.3,False,scored,
+LAB_06,27,98.0,21.0,0.21428571428571427,0.3,False,scored,
+LAB_06,28,83.0,14.0,0.1686746987951807,0.3,False,scored,
+LAB_06,29,91.0,18.0,0.1978021978021978,0.3,False,scored,
+LAB_06,30,252.0,54.0,0.21428571428571427,0.3,False,scored,
+LAB_06,31,32.0,4.0,0.125,0.3,False,scored,
+LAB_06,32,139.0,24.0,0.17266187050359713,0.3,False,scored,
+LAB_06,33,116.0,20.0,0.1724137931034483,0.3,False,scored,
+LAB_06,34,66.0,13.0,0.19696969696969696,0.3,False,scored,
+LAB_06,35,46.0,9.0,0.1956521739130435,0.3,False,scored,
+LAB_07,0,56.0,4.0,0.07142857142857142,0.3,False,scored,
+LAB_07,1,169.0,20.0,0.11834319526627218,0.3,False,scored,
+LAB_07,2,194.0,13.0,0.06701030927835051,0.3,False,scored,
+LAB_07,3,222.0,21.0,0.0945945945945946,0.3,False,scored,
+LAB_07,4,64.0,4.0,0.0625,0.3,False,scored,
+LAB_07,5,163.0,20.0,0.12269938650306748,0.3,False,scored,
+LAB_07,6,87.0,12.0,0.13793103448275862,0.3,False,scored,
+LAB_07,7,62.0,7.0,0.11290322580645161,0.3,False,scored,
+LAB_07,8,163.0,14.0,0.08588957055214724,0.3,False,scored,
+LAB_07,9,31.0,2.0,0.06451612903225806,0.3,False,scored,
+LAB_07,10,321.0,35.0,0.10903426791277258,0.3,False,scored,
+LAB_07,11,195.0,20.0,0.10256410256410256,0.3,False,scored,
+LAB_07,12,88.0,7.0,0.07954545454545454,0.3,False,scored,
+LAB_07,13,364.0,32.0,0.08791208791208792,0.3,False,scored,
+LAB_07,14,88.0,7.0,0.07954545454545454,0.3,False,scored,
+LAB_07,15,124.0,8.0,0.06451612903225806,0.3,False,scored,
+LAB_07,16,94.0,7.0,0.07446808510638298,0.3,False,scored,
+LAB_07,17,68.0,4.0,0.058823529411764705,0.3,False,scored,
+LAB_07,18,152.0,36.0,0.23684210526315788,0.3,False,scored,
+LAB_07,19,200.0,56.0,0.28,0.3,False,scored,
+LAB_07,20,138.0,37.0,0.26811594202898553,0.3,False,scored,
+LAB_07,21,113.0,23.0,0.20353982300884957,0.3,False,scored,
+LAB_07,22,63.0,18.0,0.2857142857142857,0.3,False,scored,
+LAB_07,23,87.0,19.0,0.21839080459770116,0.3,False,scored,
+LAB_07,24,173.0,41.0,0.23699421965317918,0.3,False,scored,
+LAB_07,25,55.0,12.0,0.21818181818181817,0.3,False,scored,
+LAB_07,26,161.0,39.0,0.2422360248447205,0.3,False,scored,
+LAB_07,27,174.0,42.0,0.2413793103448276,0.3,False,scored,
+LAB_07,28,198.0,38.0,0.1919191919191919,0.3,False,scored,
+LAB_07,29,183.0,54.0,0.29508196721311475,0.3,False,scored,
+LAB_07,30,166.0,44.0,0.26506024096385544,0.3,False,scored,
+LAB_07,31,124.0,25.0,0.20161290322580644,0.3,False,scored,
+LAB_07,32,28.0,9.0,0.32142857142857145,0.3,True,scored,observed proportion 0.3214 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_07,33,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_07,34,123.0,32.0,0.2601626016260163,0.3,False,scored,
+LAB_07,35,162.0,44.0,0.2716049382716049,0.3,False,scored,
+LAB_08,0,218.0,42.0,0.1926605504587156,0.3,False,scored,
+LAB_08,1,210.0,40.0,0.19047619047619047,0.3,False,scored,
+LAB_08,2,148.0,22.0,0.14864864864864866,0.3,False,scored,
+LAB_08,3,263.0,39.0,0.1482889733840304,0.3,False,scored,
+LAB_08,4,117.0,11.0,0.09401709401709402,0.3,False,scored,
+LAB_08,5,168.0,28.0,0.16666666666666666,0.3,False,scored,
+LAB_08,6,203.0,27.0,0.1330049261083744,0.3,False,scored,
+LAB_08,7,200.0,33.0,0.165,0.3,False,scored,
+LAB_08,8,236.0,41.0,0.17372881355932204,0.3,False,scored,
+LAB_08,9,134.0,24.0,0.1791044776119403,0.3,False,scored,
+LAB_08,10,210.0,40.0,0.19047619047619047,0.3,False,scored,
+LAB_08,11,144.0,30.0,0.20833333333333334,0.3,False,scored,
+LAB_08,12,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_08,13,101.0,11.0,0.10891089108910891,0.3,False,scored,
+LAB_08,14,112.0,27.0,0.24107142857142858,0.3,False,scored,
+LAB_08,15,268.0,50.0,0.1865671641791045,0.3,False,scored,
+LAB_08,16,245.0,28.0,0.11428571428571428,0.3,False,scored,
+LAB_08,17,343.0,54.0,0.15743440233236153,0.3,False,scored,
+LAB_08,18,307.0,101.0,0.3289902280130293,0.3,True,scored,observed proportion 0.3290 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,19,25.0,7.0,0.28,0.3,False,scored,
+LAB_08,20,112.0,31.0,0.2767857142857143,0.3,False,scored,
+LAB_08,21,234.0,72.0,0.3076923076923077,0.3,True,scored,observed proportion 0.3077 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,22,238.0,72.0,0.3025210084033613,0.3,True,scored,observed proportion 0.3025 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,23,278.0,85.0,0.3057553956834532,0.3,True,scored,observed proportion 0.3058 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,24,236.0,62.0,0.2627118644067797,0.3,False,scored,
+LAB_08,25,113.0,31.0,0.2743362831858407,0.3,False,scored,
+LAB_08,26,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_08,27,224.0,66.0,0.29464285714285715,0.3,False,scored,
+LAB_08,28,208.0,65.0,0.3125,0.3,True,scored,observed proportion 0.3125 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,29,194.0,62.0,0.31958762886597936,0.3,True,scored,observed proportion 0.3196 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,30,307.0,93.0,0.30293159609120524,0.3,True,scored,observed proportion 0.3029 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,31,185.0,49.0,0.2648648648648649,0.3,False,scored,
+LAB_08,32,287.0,97.0,0.33797909407665505,0.3,True,scored,observed proportion 0.3380 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,33,191.0,68.0,0.35602094240837695,0.3,True,scored,observed proportion 0.3560 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,34,335.0,102.0,0.3044776119402985,0.3,True,scored,observed proportion 0.3045 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_08,35,244.0,57.0,0.2336065573770492,0.3,False,scored,
+LAB_09,0,313.0,131.0,0.4185303514376997,0.3,True,scored,observed proportion 0.4185 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,1,433.0,160.0,0.3695150115473441,0.3,True,scored,observed proportion 0.3695 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,2,186.0,68.0,0.3655913978494624,0.3,True,scored,observed proportion 0.3656 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,3,284.0,118.0,0.4154929577464789,0.3,True,scored,observed proportion 0.4155 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,4,642.0,248.0,0.3862928348909657,0.3,True,scored,observed proportion 0.3863 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,5,257.0,105.0,0.4085603112840467,0.3,True,scored,observed proportion 0.4086 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,6,235.0,89.0,0.37872340425531914,0.3,True,scored,observed proportion 0.3787 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,7,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_09,8,579.0,229.0,0.3955094991364421,0.3,True,scored,observed proportion 0.3955 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,9,197.0,85.0,0.43147208121827413,0.3,True,scored,observed proportion 0.4315 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,10,540.0,207.0,0.38333333333333336,0.3,True,scored,observed proportion 0.3833 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,11,311.0,130.0,0.4180064308681672,0.3,True,scored,observed proportion 0.4180 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,12,314.0,122.0,0.3885350318471338,0.3,True,scored,observed proportion 0.3885 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,13,252.0,93.0,0.36904761904761907,0.3,True,scored,observed proportion 0.3690 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,14,209.0,81.0,0.3875598086124402,0.3,True,scored,observed proportion 0.3876 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,15,220.0,89.0,0.40454545454545454,0.3,True,scored,observed proportion 0.4045 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,16,,,,0.3,False,skipped,missing data: n_tested or n_resistant is NaN
+LAB_09,17,183.0,70.0,0.3825136612021858,0.3,True,scored,observed proportion 0.3825 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,18,77.0,45.0,0.5844155844155844,0.3,True,scored,observed proportion 0.5844 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,19,547.0,292.0,0.5338208409506399,0.3,True,scored,observed proportion 0.5338 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,20,263.0,138.0,0.5247148288973384,0.3,True,scored,observed proportion 0.5247 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,21,174.0,103.0,0.5919540229885057,0.3,True,scored,observed proportion 0.5920 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,22,188.0,102.0,0.5425531914893617,0.3,True,scored,observed proportion 0.5426 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,23,207.0,116.0,0.5603864734299517,0.3,True,scored,observed proportion 0.5604 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,24,399.0,216.0,0.5413533834586466,0.3,True,scored,observed proportion 0.5414 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,25,278.0,146.0,0.5251798561151079,0.3,True,scored,observed proportion 0.5252 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,26,501.0,262.0,0.5229540918163673,0.3,True,scored,observed proportion 0.5230 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,27,264.0,141.0,0.5340909090909091,0.3,True,scored,observed proportion 0.5341 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,28,200.0,106.0,0.53,0.3,True,scored,observed proportion 0.5300 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,29,434.0,235.0,0.5414746543778802,0.3,True,scored,observed proportion 0.5415 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,30,539.0,299.0,0.5547309833024119,0.3,True,scored,observed proportion 0.5547 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,31,273.0,140.0,0.5128205128205128,0.3,True,scored,observed proportion 0.5128 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,32,473.0,228.0,0.4820295983086681,0.3,True,scored,observed proportion 0.4820 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,33,276.0,143.0,0.5181159420289855,0.3,True,scored,observed proportion 0.5181 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,34,94.0,52.0,0.5531914893617021,0.3,True,scored,observed proportion 0.5532 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_09,35,219.0,123.0,0.5616438356164384,0.3,True,scored,observed proportion 0.5616 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_10,0,126.0,8.0,0.06349206349206349,0.3,False,scored,
+LAB_10,1,69.0,7.0,0.10144927536231885,0.3,False,scored,
+LAB_10,2,83.0,5.0,0.060240963855421686,0.3,False,scored,
+LAB_10,3,120.0,16.0,0.13333333333333333,0.3,False,scored,
+LAB_10,4,113.0,9.0,0.07964601769911504,0.3,False,scored,
+LAB_10,5,143.0,12.0,0.08391608391608392,0.3,False,scored,
+LAB_10,6,83.0,4.0,0.04819277108433735,0.3,False,scored,
+LAB_10,7,95.0,6.0,0.06315789473684211,0.3,False,scored,
+LAB_10,8,105.0,13.0,0.12380952380952381,0.3,False,scored,
+LAB_10,9,103.0,11.0,0.10679611650485436,0.3,False,scored,
+LAB_10,10,109.0,11.0,0.10091743119266056,0.3,False,scored,
+LAB_10,11,244.0,20.0,0.08196721311475409,0.3,False,scored,
+LAB_10,12,98.0,13.0,0.1326530612244898,0.3,False,scored,
+LAB_10,13,261.0,24.0,0.09195402298850575,0.3,False,scored,
+LAB_10,14,163.0,16.0,0.09815950920245399,0.3,False,scored,
+LAB_10,15,99.0,10.0,0.10101010101010101,0.3,False,scored,
+LAB_10,16,201.0,15.0,0.07462686567164178,0.3,False,scored,
+LAB_10,17,151.0,9.0,0.059602649006622516,0.3,False,scored,
+LAB_10,18,46.0,11.0,0.2391304347826087,0.3,False,scored,
+LAB_10,19,79.0,14.0,0.17721518987341772,0.3,False,scored,
+LAB_10,20,132.0,40.0,0.30303030303030304,0.3,True,scored,observed proportion 0.3030 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_10,21,142.0,37.0,0.2605633802816901,0.3,False,scored,
+LAB_10,22,94.0,20.0,0.2127659574468085,0.3,False,scored,
+LAB_10,23,106.0,28.0,0.2641509433962264,0.3,False,scored,
+LAB_10,24,156.0,30.0,0.19230769230769232,0.3,False,scored,
+LAB_10,25,136.0,26.0,0.19117647058823528,0.3,False,scored,
+LAB_10,26,82.0,26.0,0.3170731707317073,0.3,True,scored,observed proportion 0.3171 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]
+LAB_10,27,195.0,48.0,0.24615384615384617,0.3,False,scored,
+LAB_10,28,136.0,25.0,0.18382352941176472,0.3,False,scored,
+LAB_10,29,92.0,18.0,0.1956521739130435,0.3,False,scored,
+LAB_10,30,115.0,23.0,0.2,0.3,False,scored,
+LAB_10,31,185.0,42.0,0.22702702702702704,0.3,False,scored,
+LAB_10,32,188.0,37.0,0.19680851063829788,0.3,False,scored,
+LAB_10,33,276.0,64.0,0.2318840579710145,0.3,False,scored,
+LAB_10,34,130.0,35.0,0.2692307692307692,0.3,False,scored,
+LAB_10,35,91.0,31.0,0.34065934065934067,0.3,True,scored,observed proportion 0.3407 >= threshold 0.3000 [experimental threshold crossing — not a confirmed outbreak]

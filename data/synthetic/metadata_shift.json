@@ -1,0 +1,57 @@
+{
+  "synthetic_data_notice": "All data is entirely synthetic. No real patient records are used or implied.",
+  "generator_version": "0.1",
+  "scenario": "sustained_shift",
+  "n_labs": 10,
+  "n_months": 36,
+  "seeds": {
+    "master": 42,
+    "baseline": 191664964,
+    "volume": 1662057958,
+    "counts": 1405681632,
+    "missing": 942484272
+  },
+  "distributional_parameters": {
+    "alpha_shape": 2.0,
+    "beta_shape": 8.0,
+    "vol_mean": 200.0,
+    "vol_dispersion": 5.0,
+    "missing_rate": 0.05,
+    "vol_min": 1
+  },
+  "ground_truth": {
+    "WARNING": "This section contains ground-truth change-point information. It must NOT be used as a detector input feature.",
+    "change_point_month": 18,
+    "delta": 0.15,
+    "p_baseline_per_lab": {
+      "LAB_01": 0.149949,
+      "LAB_02": 0.390472,
+      "LAB_03": 0.30415,
+      "LAB_04": 0.166956,
+      "LAB_05": 0.307566,
+      "LAB_06": 0.055576,
+      "LAB_07": 0.091475,
+      "LAB_08": 0.160653,
+      "LAB_09": 0.384002,
+      "LAB_10": 0.092157
+    },
+    "lab_vol_mean_per_lab": {
+      "LAB_01": 260.4127,
+      "LAB_02": 229.2631,
+      "LAB_03": 239.3784,
+      "LAB_04": 66.7624,
+      "LAB_05": 166.7884,
+      "LAB_06": 93.0887,
+      "LAB_07": 137.3509,
+      "LAB_08": 206.0004,
+      "LAB_09": 272.5773,
+      "LAB_10": 130.5332
+    }
+  },
+  "assumptions_and_limitations": [
+    "Missingness is MCAR; real AMR missingness is often MNAR.",
+    "Sustained shift is instantaneous and uniform across all labs.",
+    "No seasonality modelled in sample volumes.",
+    "Simulated performance does not demonstrate clinical effectiveness."
+  ]
+}
