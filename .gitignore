@@ -15,3 +15,7 @@ __pycache__/
 # OS artifacts
 .DS_Store
 Thumbs.db
+
+# External API download cache
+data/external/ncbi/cache/
+

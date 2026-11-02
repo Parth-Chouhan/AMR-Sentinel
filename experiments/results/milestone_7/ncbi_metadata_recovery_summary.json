@@ -1,0 +1,73 @@
+{
+  "timestamp": "2026-11-02T11:01:14Z",
+  "execution_duration_seconds": 4.86,
+  "fingerprints": {
+    "input_file": "data\\external\\ncbi\\raw\\asts (2).csv",
+    "input_sha256": "b48a04ad96cc97f0d3a3217e27685ce9702e332f49d8becc55d24eac8f9d0306",
+    "input_rows": 7219,
+    "input_columns": 18,
+    "output_file": "data\\external\\ncbi\\processed\\asts_metadata_enriched.csv",
+    "output_sha256": "5de724382a671addf425a191cefc47799109c78d186a38249420816479cddb1e",
+    "output_rows": 7219,
+    "output_columns": 43,
+    "rows_preserved": true,
+    "original_columns_preserved": true
+  },
+  "retrieval_accounting": {
+    "requested_accessions": 7218,
+    "returned_accessions": 7218,
+    "matched_accessions": 7218,
+    "missing_accessions": 0,
+    "unexpected_accessions": 0,
+    "duplicate_response_accessions": 0,
+    "retrieval_coverage_percent": 100.0,
+    "batch_size": 150,
+    "total_batches": 49
+  },
+  "date_concordance": {
+    "EXACT_AGREEMENT": 7219
+  },
+  "date_precision": {
+    "YEAR": 3883,
+    "DAY": 3051,
+    "YEAR_MONTH": 285
+  },
+  "provenance_classification": {
+    "POSSIBLE_PROXY": 7219
+  },
+  "geographic_parsing": {
+    "populated_location_count": 7193,
+    "populated_location_percent": 99.64,
+    "parsed_country_count": 7192,
+    "parsed_country_percent": 99.63,
+    "parsed_subregion_count": 5777,
+    "parsed_subregion_percent": 80.02,
+    "status_breakdown": {
+      "VALID_PARSED": 7192,
+      "MISSING": 26,
+      "AMBIGUOUS_OR_UNRECOGNIZED": 1
+    }
+  },
+  "feasibility_decisions": {
+    "isolate_level_ast": {
+      "decision": "GO",
+      "rationale": "All 7,219 records possess valid isolate phenotype and quantitative resistance attributes."
+    },
+    "collection_date_temporal": {
+      "decision": "CONDITIONAL GO",
+      "rationale": "High date consistency (99.8%), but 53.8% of records provide only year-level precision (YYYY), limiting monthly temporal binning."
+    },
+    "geographic_analysis": {
+      "decision": "GO",
+      "rationale": "Valid country/state location metadata recovered for over 98% of records."
+    },
+    "laboratory_level_monthly_aggregation": {
+      "decision": "NO-GO",
+      "rationale": "Zero records (0.0%) contain verified AST-testing laboratory metadata; using proxy submitters introduces confounding."
+    },
+    "laboratory_specific_cusum": {
+      "decision": "NO-GO",
+      "rationale": "Sequential CUSUM requires trustworthy facility baselines p_0, which cannot be established from proxy submitter hubs."
+    }
+  }
+}
