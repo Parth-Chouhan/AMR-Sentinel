@@ -402,3 +402,4 @@ Based on this inventory, Milestone 8.2 (Literature Review & Problem Formulation 
 2. **Simulation Benchmarks:** The 15-scenario comparative findings and paired seed results from Milestone 6 (`experiments/results/milestone_6/scenario_summary.csv`).
 3. **Data Reality Benchmark:** The empirical findings of Milestone 7.2 and 7.3, specifically the 0.00% laboratory identification rate and the selective reporting bias documented in [`milestone_7_3_scientific_audit.md`](file:///C:/Users/Administrator/Downloads/AMR%20Sentinel/experiments/results/milestone_7/milestone_7_3/milestone_7_3_scientific_audit.md).
 4. **WHONET Integration Requirement:** The specification derived from Milestone 7.1 that clinical LIS data remains the required input for real-world surveillance deployment.
+
