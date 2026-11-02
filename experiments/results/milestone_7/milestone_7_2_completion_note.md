@@ -87,3 +87,4 @@ Conduct descriptive, exploratory, and epidemiological characterization of the en
 - **NO Facility CUSUM:** Will NOT execute binomial CUSUM or run change-point detection on submitting hubs.
 - **NO False Baselines:** Will NOT estimate synthetic laboratory baseline parameters $p_{0,i}$ from proxy organizations.
 - **Independence:** Milestone 6 synthetic benchmarks remain frozen and completely separate.
+
