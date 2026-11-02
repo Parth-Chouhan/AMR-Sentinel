@@ -1,0 +1,4 @@
+Testing standard,total_records,susceptible_count,intermediate_count,resistant_count,not_defined_count,interpretable_count,interpretable_percent,resistance_proportion,resistance_percent,resistance_ci_lower_percent,resistance_ci_upper_percent,non_susceptible_count,non_susceptible_percent,non_susceptible_ci_lower_percent,non_susceptible_ci_upper_percent
+CLSI,5812,5767,8,37,0,5812,100.0,0.0064,0.64,0.46,0.88,45,0.77,0.58,1.03
+EUCAST,1373,635,8,37,693,680,49.53,0.0544,5.44,3.97,7.41,45,6.62,4.98,8.74
+UNSPECIFIED,34,2,0,2,30,4,11.76,0.5,50.0,15.0,85.0,2,50.0,15.0,85.0

@@ -1,0 +1,17 @@
+metric,value
+total_records,7219
+unique_biosamples,7218
+unique_isolates,7218
+organism_group,['E.coli and Shigella']
+top_scientific_name,Escherichia coli
+antibiotic,['meropenem']
+mic_available_count,7205
+disk_diffusion_available_count,14
+clsi_records_count,5812
+eucast_records_count,1373
+unspecified_standard_count,34
+day_precision_dates,3051
+year_month_precision_dates,285
+year_only_precision_dates,3883
+parsed_countries_count,26
+parsed_subregions_count,44

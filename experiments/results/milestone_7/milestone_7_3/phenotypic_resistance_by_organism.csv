@@ -1,0 +1,11 @@
+Scientific name,total_records,susceptible_count,intermediate_count,resistant_count,not_defined_count,interpretable_count,interpretable_percent,resistance_proportion,resistance_percent,resistance_ci_lower_percent,resistance_ci_upper_percent,non_susceptible_count,non_susceptible_percent,non_susceptible_ci_lower_percent,non_susceptible_ci_upper_percent
+Escherichia coli,7033,6249,16,74,694,6339,90.13,0.0117,1.17,0.93,1.46,90,1.42,1.16,1.74
+Escherichia coli H10,3,3,0,0,0,3,100.0,0.0,0.0,0.0,56.15,0,0.0,0.0,56.15
+Escherichia coli H20,3,3,0,0,0,3,100.0,0.0,0.0,0.0,56.15,0,0.0,0.0,56.15
+Escherichia coli H32,4,4,0,0,0,4,100.0,0.0,0.0,0.0,48.99,0,0.0,0.0,48.99
+Escherichia coli H37,3,3,0,0,0,3,100.0,0.0,0.0,0.0,56.15,0,0.0,0.0,56.15
+Escherichia coli H45,3,3,0,0,0,3,100.0,0.0,0.0,0.0,56.15,0,0.0,0.0,56.15
+Escherichia coli O109:H45,3,3,0,0,0,3,100.0,0.0,0.0,0.0,56.15,0,0.0,0.0,56.15
+"Escherichia coli O13,129,135:H11",3,3,0,0,0,3,100.0,0.0,0.0,0.0,56.15,0,0.0,0.0,56.15
+Escherichia coli O162:H7,3,3,0,0,0,3,100.0,0.0,0.0,0.0,56.15,0,0.0,0.0,56.15
+Escherichia coli O25:H19,4,4,0,0,0,4,100.0,0.0,0.0,0.0,48.99,0,0.0,0.0,48.99

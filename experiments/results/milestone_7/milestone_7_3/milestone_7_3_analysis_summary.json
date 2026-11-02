@@ -1,0 +1,265 @@
+{
+  "milestone": "7.3",
+  "title": "Descriptive External AST Dataset Analysis",
+  "timestamp": "2026-11-02T11:21:45Z",
+  "execution_duration_seconds": 6.62,
+  "dataset_fingerprints": {
+    "input_file": "data\\external\\ncbi\\processed\\asts_metadata_enriched.csv",
+    "input_sha256": "5de724382a671addf425a191cefc47799109c78d186a38249420816479cddb1e",
+    "total_records": 7219,
+    "total_columns": 43,
+    "unique_biosamples": 7218,
+    "unique_isolates": 7218
+  },
+  "phenotypic_resistance_summary": {
+    "susceptible_count": 6404,
+    "intermediate_count": 16,
+    "resistant_count": 76,
+    "not_defined_count": 723,
+    "interpretable_count": 6496,
+    "resistance_rate_percent": 1.17,
+    "resistance_ci_95": [
+      0.94,
+      1.46
+    ],
+    "non_susceptible_rate_percent": 1.42,
+    "non_susceptible_ci_95": [
+      1.16,
+      1.73
+    ],
+    "by_testing_standard": [
+      {
+        "Testing standard": "CLSI",
+        "total_records": 5812,
+        "susceptible_count": 5767,
+        "intermediate_count": 8,
+        "resistant_count": 37,
+        "not_defined_count": 0,
+        "interpretable_count": 5812,
+        "interpretable_percent": 100.0,
+        "resistance_proportion": 0.0064,
+        "resistance_percent": 0.64,
+        "resistance_ci_lower_percent": 0.46,
+        "resistance_ci_upper_percent": 0.88,
+        "non_susceptible_count": 45,
+        "non_susceptible_percent": 0.77,
+        "non_susceptible_ci_lower_percent": 0.58,
+        "non_susceptible_ci_upper_percent": 1.03
+      },
+      {
+        "Testing standard": "EUCAST",
+        "total_records": 1373,
+        "susceptible_count": 635,
+        "intermediate_count": 8,
+        "resistant_count": 37,
+        "not_defined_count": 693,
+        "interpretable_count": 680,
+        "interpretable_percent": 49.53,
+        "resistance_proportion": 0.0544,
+        "resistance_percent": 5.44,
+        "resistance_ci_lower_percent": 3.97,
+        "resistance_ci_upper_percent": 7.41,
+        "non_susceptible_count": 45,
+        "non_susceptible_percent": 6.62,
+        "non_susceptible_ci_lower_percent": 4.98,
+        "non_susceptible_ci_upper_percent": 8.74
+      },
+      {
+        "Testing standard": "UNSPECIFIED",
+        "total_records": 34,
+        "susceptible_count": 2,
+        "intermediate_count": 0,
+        "resistant_count": 2,
+        "not_defined_count": 30,
+        "interpretable_count": 4,
+        "interpretable_percent": 11.76,
+        "resistance_proportion": 0.5,
+        "resistance_percent": 50.0,
+        "resistance_ci_lower_percent": 15.0,
+        "resistance_ci_upper_percent": 85.0,
+        "non_susceptible_count": 2,
+        "non_susceptible_percent": 50.0,
+        "non_susceptible_ci_lower_percent": 15.0,
+        "non_susceptible_ci_upper_percent": 85.0
+      }
+    ]
+  },
+  "quantitative_susceptibility_summary": {
+    "mic": {
+      "available_records": 7205,
+      "missing_records": 14,
+      "mean_mic": 0.4040056904927134,
+      "median_mic": 0.0625,
+      "std_mic": 2.595059409053433,
+      "min_mic": 0.004,
+      "p25_mic": 0.06,
+      "p75_mic": 0.25,
+      "max_mic": 128.0
+    },
+    "disk_diffusion": {
+      "available_records": 14,
+      "missing_records": 7205,
+      "mean_diameter_mm": 22.642857142857142,
+      "median_diameter_mm": 28.5,
+      "std_diameter_mm": 9.802724447489412,
+      "min_diameter_mm": 6.0,
+      "max_diameter_mm": 33.0
+    }
+  },
+  "geographic_summary": {
+    "total_countries": 27,
+    "top_countries": [
+      {
+        "geo_parsed_country": "USA",
+        "total_records": 5643,
+        "susceptible_count": 5578,
+        "intermediate_count": 8,
+        "resistant_count": 32,
+        "not_defined_count": 25,
+        "interpretable_count": 5618,
+        "interpretable_percent": 99.56,
+        "resistance_proportion": 0.0057,
+        "resistance_percent": 0.57,
+        "resistance_ci_lower_percent": 0.4,
+        "resistance_ci_upper_percent": 0.8,
+        "non_susceptible_count": 40,
+        "non_susceptible_percent": 0.71,
+        "non_susceptible_ci_lower_percent": 0.52,
+        "non_susceptible_ci_upper_percent": 0.97,
+        "sampling_proportion_percent": 78.17
+      },
+      {
+        "geo_parsed_country": "United Kingdom",
+        "total_records": 693,
+        "susceptible_count": 0,
+        "intermediate_count": 0,
+        "resistant_count": 0,
+        "not_defined_count": 693,
+        "interpretable_count": 0,
+        "interpretable_percent": 0.0,
+        "resistance_proportion": NaN,
+        "resistance_percent": NaN,
+        "resistance_ci_lower_percent": NaN,
+        "resistance_ci_upper_percent": NaN,
+        "non_susceptible_count": 0,
+        "non_susceptible_percent": NaN,
+        "non_susceptible_ci_lower_percent": NaN,
+        "non_susceptible_ci_upper_percent": NaN,
+        "sampling_proportion_percent": 9.6
+      },
+      {
+        "geo_parsed_country": "Netherlands",
+        "total_records": 338,
+        "susceptible_count": 338,
+        "intermediate_count": 0,
+        "resistant_count": 0,
+        "not_defined_count": 0,
+        "interpretable_count": 338,
+        "interpretable_percent": 100.0,
+        "resistance_proportion": 0.0,
+        "resistance_percent": 0.0,
+        "resistance_ci_lower_percent": 0.0,
+        "resistance_ci_upper_percent": 1.12,
+        "non_susceptible_count": 0,
+        "non_susceptible_percent": 0.0,
+        "non_susceptible_ci_lower_percent": 0.0,
+        "non_susceptible_ci_upper_percent": 1.12,
+        "sampling_proportion_percent": 4.68
+      },
+      {
+        "geo_parsed_country": "Canada",
+        "total_records": 164,
+        "susceptible_count": 164,
+        "intermediate_count": 0,
+        "resistant_count": 0,
+        "not_defined_count": 0,
+        "interpretable_count": 164,
+        "interpretable_percent": 100.0,
+        "resistance_proportion": 0.0,
+        "resistance_percent": 0.0,
+        "resistance_ci_lower_percent": 0.0,
+        "resistance_ci_upper_percent": 2.29,
+        "non_susceptible_count": 0,
+        "non_susceptible_percent": 0.0,
+        "non_susceptible_ci_lower_percent": 0.0,
+        "non_susceptible_ci_upper_percent": 2.29,
+        "sampling_proportion_percent": 2.27
+      },
+      {
+        "geo_parsed_country": "Mexico",
+        "total_records": 154,
+        "susceptible_count": 154,
+        "intermediate_count": 0,
+        "resistant_count": 0,
+        "not_defined_count": 0,
+        "interpretable_count": 154,
+        "interpretable_percent": 100.0,
+        "resistance_proportion": 0.0,
+        "resistance_percent": 0.0,
+        "resistance_ci_lower_percent": 0.0,
+        "resistance_ci_upper_percent": 2.43,
+        "non_susceptible_count": 0,
+        "non_susceptible_percent": 0.0,
+        "non_susceptible_ci_lower_percent": 0.0,
+        "non_susceptible_ci_upper_percent": 2.43,
+        "sampling_proportion_percent": 2.13
+      }
+    ],
+    "subregions_analyzed_count": 20
+  },
+  "temporal_summary": {
+    "annual_span": [
+      2009,
+      2025
+    ],
+    "total_surveillance_years": 15,
+    "monthly_eligible_records": 3336,
+    "monthly_span_months": 85
+  },
+  "platform_concordance": {
+    "total_duplicate_isolate_records": 2,
+    "unique_duplicate_isolates_count": 1,
+    "duplicate_isolate_ids": [
+      "PDT000077415.3"
+    ],
+    "platform_distribution": {
+      "Sensititre": 3194,
+      "Phoenix": 2076,
+      "UNSPECIFIED": 1034,
+      "Vitek": 749,
+      "Sensititer": 158,
+      "Scan 500": 4,
+      "Sensititre microbroth dilution using EUVSEC and EUVSEC2 plates": 1,
+      "KB panel": 1,
+      "Phoenix NMIC-203 card": 1,
+      "Microscan": 1
+    },
+    "dual_testing_case_study": {
+      "isolate": "PDT000077415.3",
+      "biosample": "SAMN03892121",
+      "test_1": {
+        "platform": "nan",
+        "vendor": "Becton Dickinson",
+        "method_reagent": "nan",
+        "testing_standard": "CLSI",
+        "disk_diffusion_mm": 15.0,
+        "phenotype": "resistant"
+      },
+      "test_2": {
+        "platform": "Vitek",
+        "vendor": "Biom\u00e9rieux",
+        "method_reagent": "nan",
+        "testing_standard": "CLSI",
+        "mic_mg_per_l": 2.0,
+        "phenotype": "intermediate"
+      },
+      "interpretation": "Individual case of discordance: 15 mm disk diffusion (resistant under CLSI M100 <=19 mm) versus 2.0 mg/L automated Vitek MIC (intermediate under CLSI M100 2.0 mg/L). This single observation documents method-specific borderline difference, not general platform invalidity."
+    }
+  },
+  "scientific_limitations": [
+    "Sampling selection bias: isolates submitted disproportionately for outbreak investigations or research cohorts.",
+    "Heterogeneous date precision: 53.79% of isolates lack month precision, preventing continuous monthly baseline modeling.",
+    "Lack of verified testing laboratories: 0.00% verified diagnostic testing facilities; submitters represent sequencing hubs.",
+    "Observed resistance proportions represent submitted sequence-linked records, not population-level clinical prevalence."
+  ]
+}
