@@ -330,3 +330,95 @@ def test_geographic_aggregation_and_wilson_bounds():
     assert usa_row["resistance_percent"] == 10.0
     assert usa_row["resistance_ci_lower_percent"] < 10.0 < usa_row["resistance_ci_upper_percent"]
     assert len(sub_df) == 2
+
+
+# ---------------------------------------------------------------------------
+# Test 13: Scientific Name Preservation Without Silent Merging
+# ---------------------------------------------------------------------------
+
+
+def test_scientific_name_preservation_without_silent_merging():
+    """Verify that specific serotypes / taxa are preserved and not silently merged."""
+    df = pd.DataFrame(
+        {
+            "Scientific name": [
+                "Escherichia coli",
+                "Escherichia coli O25:H19",
+                "Escherichia coli H32",
+            ],
+            "Resistance phenotype": ["susceptible", "resistant", "susceptible"],
+        }
+    )
+    res = calculate_resistance_metrics(df, group_col="Scientific name")
+    taxa_names = set(res["Scientific name"].values)
+    assert "Escherichia coli O25:H19" in taxa_names
+    assert "Escherichia coli H32" in taxa_names
+    assert len(res) == 3
+
+
+# ---------------------------------------------------------------------------
+# Test 14: No Phenotype Inference Without Valid Standard Version
+# ---------------------------------------------------------------------------
+
+
+def test_no_phenotype_inference_without_valid_standard_version():
+    """Verify that source-reported phenotypes are used directly and not inferred from MIC."""
+    # Isolate has low MIC (0.06 mg/L) but source phenotype is 'not defined'
+    # Detector must NOT infer 'susceptible' without established standard version
+    df = pd.DataFrame(
+        {
+            "MIC (mg/L)": [0.06],
+            "Resistance phenotype": ["not defined"],
+            "Testing standard": ["EUCAST"],
+        }
+    )
+    res = calculate_resistance_metrics(df)
+    assert res["not_defined_count"].iloc[0] == 1
+    assert res["susceptible_count"].iloc[0] == 0
+    assert res["interpretable_count"].iloc[0] == 0
+    assert np.isnan(res["resistance_proportion"].iloc[0])
+
+
+# ---------------------------------------------------------------------------
+# Test 15: Total Records Cross-Check Across Standards
+# ---------------------------------------------------------------------------
+
+
+def test_total_records_cross_check_across_testing_standards():
+    """Verify that sum across testing standards equals overall cohort counts exactly."""
+    df = pd.DataFrame(
+        {
+            "Testing standard": ["CLSI"] * 10 + ["EUCAST"] * 5 + [np.nan] * 2,
+            "Resistance phenotype": ["susceptible"] * 8 + ["resistant"] * 2
+            + ["susceptible"] * 3 + ["not defined"] * 2
+            + ["susceptible"] * 1 + ["resistant"] * 1,
+        }
+    )
+    overall = calculate_resistance_metrics(df)
+    by_std = calculate_resistance_metrics(df, group_col="Testing standard")
+
+    assert by_std["total_records"].sum() == overall["total_records"].iloc[0] == 17
+    assert by_std["susceptible_count"].sum() == overall["susceptible_count"].iloc[0] == 12
+    assert by_std["resistant_count"].sum() == overall["resistant_count"].iloc[0] == 3
+    assert by_std["not_defined_count"].sum() == overall["not_defined_count"].iloc[0] == 2
+
+
+# ---------------------------------------------------------------------------
+# Test 16: Disk Diffusion Small Sample Behavior
+# ---------------------------------------------------------------------------
+
+
+def test_disk_diffusion_small_sample_behavior():
+    """Verify disk diffusion profiling handles small sample (e.g. n=14) cleanly without mixing with MIC."""
+    disk_vals = [30.0, 15.0, 33.0, 28.0, 16.0, 29.0, 6.0, 31.0, 10.0, 11.0, 15.0, 30.0, 30.0, 33.0]
+    df = pd.DataFrame({"MIC (mg/L)": [np.nan] * 14, "Disk diffusion (mm)": disk_vals})
+    quant = profile_quantitative_measurements(df)
+
+    assert quant["disk_summary"]["available_records"] == 14
+    assert quant["disk_summary"]["missing_records"] == 0
+    assert quant["mic_summary"]["available_records"] == 0
+    assert quant["disk_summary"]["min_diameter_mm"] == 6.0
+    assert quant["disk_summary"]["max_diameter_mm"] == 33.0
+    assert len(quant["disk_distribution"]) == 10  # 10 distinct zone diameters
+
+

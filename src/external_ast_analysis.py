@@ -364,3 +364,4 @@ def investigate_platform_concordance(df: pd.DataFrame) -> Dict[str, Any]:
         "platform_distribution": platform_counts,
         "dual_testing_case_study": case_study,
     }
+
