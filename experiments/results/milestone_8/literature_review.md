@@ -155,7 +155,7 @@ When historical calibration data are contaminated by an unrecognized step-shift,
 2. **Signal Masking (Failure to Detect):** In Phase II monitoring, the log-likelihood increment:
    $$Z_t = r_t \ln\left(\frac{p_1}{p_0}\right) + (n_t - r_t)\ln\left(\frac{1 - p_1}{1 - p_0}\right)$$
    evaluates whether incoming observations deviate from $\hat{p}_0$. If $\hat{p}_0$ is artificially inflated, genuine post-calibration resistance increases fail to generate positive increments, causing extensive detection delays or complete non-detection (masking).
-3. **Decreased Surveillance Sensitivity:** In Milestone 6 experimental benchmarks, un-gated CUSUM operating on contaminated baselines suffered catastrophic sensitivity collapse, with sensitivity dropping to 11.1% under pre-existing trends (Scenario 07) and severe delays under historical step-changes (Scenario 06).
+3. **Decreased Surveillance Sensitivity:** In Milestone 4 stress testing, un-gated CUSUM operating on contaminated baselines suffered severe sensitivity collapse, with post-calibration sensitivity dropping to 46.0% under month-3 contamination (and down to 10.0% in seed 13). In Milestone 6 benchmarks, un-screened CUSUM admitted 100% of contaminated baselines (Scenario 6), whereas Integrity-Gated CUSUM intercepted 100% of contaminated streams (0% coverage).
 
 ### 6.2 Structural Non-Stationarity in Clinical Microbiology
 Real-world clinical microbiology data violate stationarity through multiple mechanisms (Limmathurotsakul et al., 2019; Diallo et al., 2020):
@@ -187,7 +187,7 @@ To establish clarity regarding the contributions of AMR Sentinel, the table belo
 | **Fixed Thresholding** (Conventional) | Facility / Regional | Static absolute threshold (e.g., alert if $r/n > 0.10$) | Single universal threshold; assumes homogeneous baseline | Often ignored; all counts evaluated equally | Permanent false alarms in high-prevalence labs; total blindness in low-prevalence labs | Primary baseline comparator in Milestone 2 & 6; empirically proven unviable under network heterogeneity |
 | **Morton et al.** (2001) | Hospital / Ward | Shewhart $p$-charts and $c$-charts | Retrospective 12-month period assumed in-control | Visual inspection; manual outlier exclusion | Insensitive to small/moderate shifts; vulnerable to baseline contamination | Foundational proof of SPC in hospital infection control; AMR Sentinel advances from Shewhart to sequential CUSUM |
 | **Righi et al.** (2017) | Hospital-wide | Tabular CUSUM on monthly MDR bacterial counts | Preceding 12-month period assumed stationary | Ad hoc exclusions; microbiological review | Poisson count model conflates volume surges with resistance shifts; assumes pristine baseline | Direct proof-of-concept for hospital CUSUM; AMR Sentinel addresses the unexamined baseline contamination gap |
-| **AMR Sentinel** (Milestones 1–7) | Laboratory / Facility | Binomial CUSUM with log-likelihood increments ($\delta=0.05, h=4.0$) | Formal 3-state gate (`ACCEPTED`, `REVIEW`, `REJECTED`) with LR changepoint test and logistic trend screening | Calibration sample minimums ($N_{\text{cal}} \ge 100, T_{\text{min}} \ge 6$); missingness tracking; explicit monitoring coverage accounting | Requires sufficient monthly volume ($\ge 10$ isolates); requires 6–12 mo calibration; synthetic benchmark validation | Integrates sequential binomial CUSUM with formal Phase I baseline eligibility gating and coverage accounting |
+| **AMR Sentinel** (Milestones 1–7) | Laboratory / Facility | Binomial CUSUM with log-likelihood increments ($\delta=0.10, h=8.0$) | Formal 3-state gate (`ACCEPTED`, `REVIEW`, `REJECTED`) with LR changepoint test and logistic trend screening | Calibration sample minimums ($N_{\text{cal}} \ge 100, T_{\text{min}} \ge 6$); missingness tracking; explicit monitoring coverage accounting | Requires sufficient monthly volume ($\ge 10$ isolates); requires 6–12 mo calibration; synthetic benchmark validation | Integrates sequential binomial CUSUM with formal Phase I baseline eligibility gating and coverage accounting |
 
 ### 7.1 Formal Contribution Classification
 
@@ -221,3 +221,4 @@ In accordance with scientific integrity guidelines, the contributions of AMR Sen
 
 The full bibliographic details for all citations in this review are preserved in the machine-readable repository file:  
 [`experiments/results/milestone_8/references.bib`](file:///c:/Users/Administrator/Downloads/AMR%20Sentinel/experiments/results/milestone_8/references.bib).
+

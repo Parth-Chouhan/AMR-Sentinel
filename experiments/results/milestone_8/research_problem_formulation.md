@@ -63,7 +63,7 @@ Because the denominator $\hat{p}_{0,i}$ is inflated:
 - The log-likelihood increment $Z_{it}$ remains negative or near zero.
 - The CUSUM decision statistic $S_{it} = \max(0, S_{i,t-1} + Z_{it})$ remains near zero and fails to cross the decision boundary $h$.
 
-In Milestone 6 experiments, standard un-gated CUSUM operating on data with pre-existing calibration trends (Scenario 07) experienced a collapse of sensitivity to **11.1%** (versus 97.4% on clean baselines). On historical step-shifts (Scenario 06), detection was severely masked or delayed.
+In Milestone 4 stress testing, standard un-gated CUSUM operating on data with calibration contamination experienced a collapse of post-calibration sensitivity to **46.0%** under month-3 contamination (and down to 10.0% in seed 13). In Milestone 6 benchmarks, un-screened CUSUM admitted 100% of contaminated baselines (Scenario 6), whereas Integrity-Gated CUSUM intercepted 100% of contaminated streams (0% coverage), completely preventing detector initialization on corrupted series.
 
 ---
 
@@ -148,7 +148,7 @@ $$\hat{p}_{0,i} = \min\left(1 - \epsilon, \max\left(\epsilon, \tilde{p}_{0,i}\ri
 ### 3.3 Phase II Sequential Binomial CUSUM Detector
 For laboratory $i$, the in-control hypothesis $H_0$ and out-of-control alternative hypothesis $H_1$ are specified as:
 $$H_0: p_{it} = \hat{p}_{0,i} \quad \text{vs} \quad H_1: p_{it} = p_{1,i}$$
-where the target out-of-control proportion incorporates a designated minimum detectable shift $\delta > 0$ (default $\delta = 0.05$):
+where the target out-of-control proportion incorporates a designated minimum detectable shift $\delta > 0$ (default $\delta = 0.10$):
 $$p_{1,i} = \min\left(1.0 - \epsilon, \hat{p}_{0,i} + \delta\right)$$
 
 At each prospective month $t > T_{\text{cal}}$ with $n_{it} > 0$, the sequential log-likelihood ratio (LLR) increment $Z_{it}$ is:
@@ -160,7 +160,7 @@ The tabular binomial CUSUM accumulator $S_{it}$ updates recursively:
 $$S_{i, T_{\text{cal}}} = 0$$
 $$S_{it} = \max\left(0, S_{i, t-1} + Z_{it}\right), \quad t = T_{\text{cal}} + 1, \dots, T_{\text{cal}} + T_{\text{mon}}$$
 
-An alert is declared at the first time step $\tau_i$ where the decision statistic reaches or exceeds the threshold $h > 0$ (default $h = 4.0$):
+An alert is declared at the first time step $\tau_i$ where the decision statistic reaches or exceeds the threshold $h > 0$ (default $h = 8.0$):
 $$\tau_i = \inf\left\{t > T_{\text{cal}} : S_{it} \ge h\right\}$$
 If $S_{it} < h$ for all $t \in (T_{\text{cal}}, T_{\text{cal}} + T_{\text{mon}}]$, no alarm is signaled ($\tau_i = \infty$).
 
@@ -229,9 +229,9 @@ The problem formulation stated above is grounded directly in the dual empirical 
 
 ### 4.1 Synthetic Experimental Evidence (Milestones 1–6)
 Across a comprehensive 15-scenario benchmark spanning 33,000 simulated laboratory sequences (Milestone 6: `experiments/results/milestone_6/scenario_summary.csv`):
-- **Fixed Threshold Failure:** In Scenario 02 (High Baseline $p_0=0.35$), fixed thresholding exhibited a **100.0% false-alarm rate** on in-control streams. In Scenario 01 (Clean Baseline, 5% shift), fixed thresholding had only **42.2% sensitivity**, whereas CUSUM achieved **97.4% sensitivity** with a mean delay of **4.32 months**.
-- **Baseline Contamination Masking:** In Scenario 07 (Pre-existing Trend in Calibration), un-gated CUSUM sensitivity collapsed to **11.1%**. When the baseline integrity gate was applied, the system correctly identified the contamination, rejecting the compromised streams and preserving system integrity.
-- **Volume Volatility Resilience:** In Scenarios 04 and 05 (High Volatility and Extreme Volatility), the binomial likelihood formulation maintained robust sensitivity (90.4% to 94.6%) and low false alarm rates (0.0% to 2.2%), demonstrating that weighting increments by actual monthly isolate volume $n_{it}$ stabilizes sequential monitoring.
+- **Fixed Threshold Failure:** In Scenario 12 (Heterogeneous Baselines), fixed thresholding exhibited a **34.62% observation-level false-alarm rate** on in-control streams and 0.853 episodes per lab. In Scenario 4 (Small Shift, $\Delta=+0.05$), fixed thresholding had only **44.33% sensitivity** (missing 52.33% of shifts), whereas CUSUM achieved **65.33% sensitivity** (65.62% conditional sensitivity in Gated CUSUM) with zero false alarms. On nominal abrupt shifts (Scenario 2), Gated CUSUM achieved **100.00% conditional sensitivity** (94.67% overall network sensitivity) with a median delay of **0.25 months**.
+- **Baseline Contamination Masking:** In Milestone 4 stress testing, un-gated CUSUM sensitivity collapsed to **46.0%** under early calibration contamination. In Milestone 6 (Scenario 6), Unscreened CUSUM admitted 100% of contaminated streams, whereas Integrity-Gated CUSUM correctly identified the contamination, rejecting 100% of compromised streams (0.0% coverage) and preserving surveillance integrity.
+- **Volume Volatility Resilience:** In Low Volume (Scenario 7, $\mu=30$) and High Variability (Scenario 14), the binomial likelihood formulation maintained robust conditional sensitivity (87.0% to 97.8%) and 0.00% false alarm rates, demonstrating that weighting increments by actual monthly isolate volume $n_{it}$ stabilizes sequential monitoring.
 
 ### 4.2 External Observational Reality (Milestone 7)
 The necessity of baseline integrity screening was confirmed empirically during the metadata recovery audit of 7,219 NCBI Meropenem AST records (`asts (2).csv`):
@@ -287,3 +287,4 @@ To prevent overstatement and maintain scientific documentation integrity, the bo
 
 The full bibliographic details for all citations in this document are preserved in:  
 [`experiments/results/milestone_8/references.bib`](file:///c:/Users/Administrator/Downloads/AMR%20Sentinel/experiments/results/milestone_8/references.bib).
+

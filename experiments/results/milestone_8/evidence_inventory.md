@@ -97,10 +97,10 @@ To preserve scientific validity, this inventory strictly partitions findings int
 - **Verified Quantitative Findings:**
   - **Zero Stable False Alarms:** CUSUM achieved **0 false alerts** (0.00% false alarm rate) on the clean stable dataset, compared to 26.67% for fixed threshold.
   - **High Shift Sensitivity:** CUSUM detected the $\delta = +0.15$ shift across **10 / 10 laboratories (100% sensitivity)**.
-  - **Rapid Detection:** Mean detection delay was **1.2 months** post-shift onset ($t = 24$), with cumulative log-likelihood scores crossing threshold $h = 4.0$ by month 25–26.
+  - **Rapid Detection:** Mean detection delay was **1.2 months** post-shift onset ($t = 24$), with cumulative log-likelihood scores crossing threshold $h = 8.0$ by month 25–26.
   - **Mathematical Formulation:**
     $$S_t = \max\left(0, S_{t-1} + \ln \frac{P(r_t \mid n_t, p_1)}{P(r_t \mid n_t, p_0)}\right), \quad S_0 = 0$$
-    where $p_1 = \min(1.0, p_0 + \delta)$, $h = 4.0$, $\delta = 0.05$.
+    where $p_1 = \min(1.0, p_0 + \delta)$, $h = 8.0$, $\delta = 0.10$.
 - **Status:** **FROZEN**.
 
 ---
@@ -177,8 +177,8 @@ To preserve scientific validity, this inventory strictly partitions findings int
 - **Verified Quantitative Findings:**
   - **Scale:** Exactly **450 paired dataset runs** (15 scenarios $\times$ 30 seeds $\times$ 10 labs $\times$ 36 months = 162,000 observations evaluated across 4 strategies = 648,000 evaluations).
   - **The 4 Evaluated Strategies:**
-    - Strategy A: Fixed-Threshold ($T = 0.15$).
-    - Strategy B: Unscreened CUSUM ($h = 4.0, \delta = 0.05$).
+    - Strategy A: Fixed-Threshold ($T = 0.30$).
+    - Strategy B: Unscreened CUSUM ($h = 8.0, \delta = 0.10$).
     - Strategy C: Integrity-Gated CUSUM (CUSUM enabled only if baseline accepted).
     - Strategy D: Review-Override CUSUM (CUSUM enabled for accepted + expert-reviewed baselines).
   - **Performance Comparison:**
