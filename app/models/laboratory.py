@@ -14,6 +14,7 @@ from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 if TYPE_CHECKING:
     from app.models.organization import Organization
     from app.models.membership import LaboratoryMembership
+    from app.models.ast import ASTObservation, MonthlyASTAggregate
 
 
 class FacilityType(str):
@@ -56,6 +57,16 @@ class Laboratory(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     organization: Mapped["Organization"] = relationship("Organization", back_populates="laboratories")
     memberships: Mapped[List["LaboratoryMembership"]] = relationship(
         "LaboratoryMembership",
+        back_populates="laboratory",
+        cascade="all, delete-orphan",
+    )
+    observations: Mapped[List["ASTObservation"]] = relationship(
+        "ASTObservation",
+        back_populates="laboratory",
+        cascade="all, delete-orphan",
+    )
+    monthly_aggregates: Mapped[List["MonthlyASTAggregate"]] = relationship(
+        "MonthlyASTAggregate",
         back_populates="laboratory",
         cascade="all, delete-orphan",
     )

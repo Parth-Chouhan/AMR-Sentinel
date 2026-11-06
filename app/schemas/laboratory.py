@@ -21,7 +21,16 @@ class LaboratoryBase(BaseModel):
 
 
 class LaboratoryCreate(LaboratoryBase):
-    organization_id: uuid.UUID
+    organization_id: Optional[uuid.UUID] = None  # If omitted, assigned from current user's organization
+
+
+class LaboratoryUpdate(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=255)
+    facility_type: Optional[str] = Field(default=None, max_length=50)
+    country: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    subregion: Optional[str] = Field(default=None, max_length=100)
+    city: Optional[str] = Field(default=None, max_length=100)
+    is_active: Optional[bool] = None
 
 
 class LaboratoryResponse(LaboratoryBase):

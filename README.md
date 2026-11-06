@@ -22,6 +22,7 @@ This repository delivers:
 - **Milestone 9: Full-Stack Software Product Transition**
   - **Milestone 9.1: Software Architecture Audit** (modular monolith architecture specification, multi-tenant DB schema design, API contract definition)
   - **Milestone 9.2: Backend Application Foundation and Persistence Setup** (FastAPI, SQLAlchemy 2.0 async, Alembic migrations, PostgreSQL/SQLite persistence, JWT authentication & RBAC — 292 tests passing)
+  - **Milestone 9.3: AST Data Ingestion and Laboratory Data Management** (multi-tenant laboratory management, microbiology reference dictionaries, CSV/JSON AST batch ingestion, row-level validation feedback, denominator-safeguarded monthly aggregation — 313 tests passing)
 
 ---
 
@@ -191,7 +192,7 @@ Outputs tabular summaries and 10 plots in `experiments/results/milestone_6/`.
 ```bash
 pytest tests/ -v
 ```
-**292 tests passing** across 14 test suites:
+**313 tests passing** across 19 test suites:
 - Research & Statistical Engine (269 tests):
   - `tests/test_generator.py` (53 tests)
   - `tests/test_stress_scenarios.py` (9 tests)
@@ -205,15 +206,20 @@ pytest tests/ -v
   - `tests/test_integrated_evaluator.py` (4 tests)
   - `tests/test_ncbi_metadata_recovery.py` (7 tests)
   - `tests/test_external_ast_analysis.py` (22 tests)
-- Backend Application & Persistence (23 tests):
+- Backend Application & Persistence (44 tests):
   - `tests/backend/test_health.py` (3 tests)
   - `tests/backend/test_models.py` (5 tests)
   - `tests/backend/test_auth.py` (8 tests)
   - `tests/backend/test_users.py` (7 tests)
+  - `tests/backend/test_laboratories.py` (5 tests)
+  - `tests/backend/test_references.py` (1 test)
+  - `tests/backend/test_ast_models.py` (5 tests)
+  - `tests/backend/test_ast_ingestion.py` (8 tests)
+  - `tests/backend/test_monthly_aggregation.py` (2 tests)
 
 ---
 
-## Backend Application Platform (Milestone 9)
+## Backend Application Platform (Milestones 9.1 – 9.3)
 
 AMR Sentinel is packaged as a modular monolith backend powered by **FastAPI**, **SQLAlchemy 2.0 (async)**, **Pydantic v2**, and **Alembic**.
 
@@ -222,6 +228,7 @@ AMR Sentinel is packaged as a modular monolith backend powered by **FastAPI**, *
 - **ORM & Data Layer**: SQLAlchemy 2.0 with asynchronous engine (`asyncpg` for PostgreSQL, `aiosqlite` for SQLite testing).
 - **Database Migrations**: Alembic.
 - **Authentication & Security**: Passwords hashed with `bcrypt`, JWT access tokens encoded/decoded via `pyjwt[crypto]`, role-based access control (RBAC).
+- **Surveillance & AST Data Ingestion**: Batch JSON & CSV upload engine, row-level validation feedback, strictly typed measurement preservation, and epidemiological denominator-safe monthly aggregation.
 
 ### Quick Start Guide
 
@@ -233,7 +240,7 @@ cp .env.example .env
 Ensure required settings such as `DATABASE_URL`, `DATABASE_SYNC_URL`, and `SECRET_KEY` are configured.
 
 #### 2. Apply Database Migrations
-Run Alembic migrations to create the core schema (`organizations`, `users`, `laboratories`, `laboratory_memberships`):
+Run Alembic migrations to create the core schema (`organizations`, `users`, `laboratories`, `laboratory_memberships`, `organisms`, `antibiotics`, `testing_methods`, `testing_standards`, `ast_ingestion_jobs`, `ast_observations`, `monthly_ast_aggregates`):
 ```bash
 alembic upgrade head
 ```
@@ -247,15 +254,70 @@ Interactive API documentation will be available at:
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
 
-#### 4. Core Endpoints
-- `GET /`: Platform metadata, active environment, and documentation links.
-- `GET /api/v1/health`: System health probe verifying database connectivity (never leaks credentials on failure).
-- `POST /api/v1/auth/login`: Issue JWT Bearer access token from email and password.
-- `GET /api/v1/users/me`: Return authenticated user profile and assigned laboratory memberships.
+#### 4. API Endpoints Overview
+- **System**:
+  - `GET /`: Platform metadata, active environment, and documentation links.
+  - `GET /api/v1/health`: System health probe verifying database connectivity (never leaks credentials on failure).
+- **Authentication & Users**:
+  - `POST /api/v1/auth/login`: Issue JWT Bearer access token from email and password.
+  - `GET /api/v1/users/me`: Return authenticated user profile and assigned laboratory memberships.
+- **Laboratory Management**:
+  - `GET /api/v1/laboratories`: List laboratories for the current user's organization.
+  - `POST /api/v1/laboratories`: Register a new diagnostic testing laboratory (restricted to admin/director roles).
+  - `GET /api/v1/laboratories/{id}`: Detailed laboratory information (enforces multi-tenant organization boundary).
+  - `PATCH /api/v1/laboratories/{id}`: Update laboratory profile and metadata.
+- **Microbiology Reference Dictionaries**:
+  - `GET /api/v1/references/organisms`: Standardized taxonomy dictionary with search and group filtering.
+  - `GET /api/v1/references/antibiotics`: Antimicrobial agent dictionary with drug class filtering.
+  - `GET /api/v1/references/testing-methods`: AST platforms and instruments (Vitek 2, Sensititre, Kirby-Bauer, etc.).
+  - `GET /api/v1/references/testing-standards`: Clinical breakpoint standards (CLSI, EUCAST).
+- **AST Data Ingestion & Surveillance**:
+  - `POST /api/v1/ast/observations/batch`: Batch upload observations in JSON format.
+  - `POST /api/v1/ast/observations/upload`: Multipart CSV/JSON file upload with row-level validation feedback.
+  - `GET /api/v1/ast/observations`: Query paginated AST observations with bug-drug and phenotype filters.
+  - `GET /api/v1/ast/observations/{id}`: Inspect single observation with full provenance.
+  - `GET /api/v1/ast/ingestion-jobs/{id}`: Status and error report for an ingestion batch.
+- **Monthly Surveillance Aggregates**:
+  - `POST /api/v1/ast/aggregates/compute`: Trigger monthly surveillance aggregation for a facility.
+  - `GET /api/v1/ast/aggregates`: Query pre-aggregated monthly streams for sequential CUSUM monitoring.
 
-#### 5. Run Backend Test Suite
+#### 5. AST CSV Upload Specification
+The ingestion engine accepts tabular CSV files adhering to the following schema:
+
+| Column Header | Type | Required | Description / Validation Rules |
+| :--- | :--- | :--- | :--- |
+| `laboratory_code` | String | Optional* | Facility identifier (resolved if `laboratory_id` is supplied in upload form). |
+| `isolate_id` | String | Optional | Laboratory isolate or specimen identifier. |
+| `organism` | String | **Required** | Scientific name (e.g., `Klebsiella pneumoniae`, `Escherichia coli`). |
+| `antibiotic` | String | **Required** | Drug name or standard code (e.g., `Meropenem`, `MEM`, `Ciprofloxacin`). |
+| `collection_date` | String | **Required** | Collection date formatted as `YYYY-MM-DD`, `YYYY-MM`, or `YYYY`. |
+| `collection_date_precision` | String | Optional | Explicit precision (`DAY`, `YEAR_MONTH`, `YEAR`). Inferred if omitted. |
+| `test_date` | String | Optional | AST testing date (`YYYY-MM-DD`). |
+| `measurement_sign` | String | Optional | Measurement modifier (`<=`, `==`, `>=`, `<`, `>`). |
+| `mic_value_mg_l` | Float | Optional | Quantitative MIC in mg/L (broth/agar dilution only). **Must be > 0**. |
+| `disk_zone_diameter_mm` | Float | Optional | Quantitative zone diameter in mm (disk diffusion only). **Must be >= 6.0**. |
+| `raw_phenotype` | String | **Required** | Qualitative interpretation (`SUSCEPTIBLE`, `INTERMEDIATE`, `RESISTANT`, `NOT_DEFINED`). |
+| `testing_method` | String | Optional | Platform or instrument (e.g., `Vitek 2`, `Sensititre`, `Kirby-Bauer`). |
+| `testing_standard` | String | Optional | Breakpoint interpretation standard (e.g., `EUCAST`, `CLSI`). |
+| `standard_version` | String | Optional | Edition or version (e.g., `v13.0`, `M100-S33`). |
+| `vendor` | String | Optional | Manufacturer or assay vendor. |
+| `source_record_id` | String | Optional | Unique identifier in external laboratory information system (LIS). |
+
+#### 6. Epidemiological & Ingestion Safeguards
+- **Strict Separation of Quantitative AST Measurements**: MIC (mg/L) and disk diffusion zone diameter (mm) are stored in distinct typed database columns. Under no circumstances are they merged or converted into one another.
+- **Preservation of Raw Phenotypes**: Raw source-reported phenotypes are preserved verbatim. The platform does not apply arbitrary breakpoint heuristics to overwrite laboratory interpretations.
+- **Date Precision Isolation**: Observations with year-only collection dates (`YEAR` precision) are preserved in transactional storage but **strictly excluded** from monthly aggregation rollups to prevent artificial clustering into arbitrary months.
+- **Denominator Protection**: Isolates with `NOT_DEFINED` or uninterpretable phenotypes are excluded from the resistance denominator ($n_t = s_t + i_t + r_t$) to avoid deflating true resistance proportions.
+- **Duplicate De-biasing**: Isolate-level duplicates are flagged (`is_epidemiological_duplicate = True`) and excluded from monthly aggregates to prevent repeat-testing bias.
+- **Row-Level Validation Feedback**: The ingestion service never silently drops invalid rows. Each rejected row is reported with row index, invalid field, and rejection reason.
+
+#### 7. Example CSV Upload via cURL
+A sample synthetic dataset is provided in `data/synthetic/ast_upload_example.csv`:
 ```bash
-pytest tests/backend/ -v
+curl -X POST "http://localhost:8000/api/v1/ast/observations/upload" \
+  -H "Authorization: Bearer <YOUR_JWT_TOKEN>" \
+  -F "laboratory_id=8a7c2e34-5b6d-4f12-9c3a-8b1e0f2d4a5b" \
+  -F "file=@data/synthetic/ast_upload_example.csv"
 ```
 
 ---

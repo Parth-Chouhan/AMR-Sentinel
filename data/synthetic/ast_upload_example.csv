@@ -1,0 +1,12 @@
+laboratory_code,isolate_id,organism,antibiotic,collection_date,collection_date_precision,test_date,measurement_sign,mic_value_mg_l,disk_zone_diameter_mm,raw_phenotype,testing_method,testing_standard,standard_version,vendor,source_record_id
+# SYNTHETIC DEMONSTRATION DATA ONLY — NOT FROM REAL PATIENTS OR CLINICAL SPECIMENS
+LAB_ALPHA,ISO-2024-001,Klebsiella pneumoniae,Meropenem,2024-01-15,DAY,2024-01-16,<=,0.25,,SUSCEPTIBLE,Vitek 2,EUCAST,v13.0,bioMérieux,SRC-00101
+LAB_ALPHA,ISO-2024-002,Klebsiella pneumoniae,Meropenem,2024-01-18,DAY,2024-01-19,>=,16.00,,RESISTANT,Vitek 2,EUCAST,v13.0,bioMérieux,SRC-00102
+LAB_ALPHA,ISO-2024-003,Escherichia coli,Ciprofloxacin,2024-01-20,DAY,2024-01-21,==,1.00,,INTERMEDIATE,Manual Kirby-Bauer,CLSI,M100-S33,,SRC-00103
+LAB_ALPHA,ISO-2024-004,Escherichia coli,Ciprofloxacin,2024-01-22,DAY,2024-01-23,,,25.0,SUSCEPTIBLE,Manual Kirby-Bauer,CLSI,M100-S33,,SRC-00104
+LAB_ALPHA,ISO-2024-005,Pseudomonas aeruginosa,Ceftazidime,2024-02-05,DAY,2024-02-06,==,4.00,,SUSCEPTIBLE,Sensititre,EUCAST,v13.0,Thermo Fisher,SRC-00105
+LAB_ALPHA,ISO-2024-006,Pseudomonas aeruginosa,Ceftazidime,2024-02-10,DAY,2024-02-11,>=,32.00,,RESISTANT,Sensititre,EUCAST,v13.0,Thermo Fisher,SRC-00106
+LAB_ALPHA,ISO-2024-007,Klebsiella pneumoniae,Meropenem,2024-02-14,YEAR_MONTH,,,,18.0,INTERMEDIATE,Manual Kirby-Bauer,EUCAST,v13.0,,SRC-00107
+LAB_ALPHA,ISO-2024-008,Klebsiella pneumoniae,Colistin,2024-02-20,DAY,2024-02-21,==,0.50,,SUSCEPTIBLE,Broth Microdilution,EUCAST,v13.0,,SRC-00108
+LAB_ALPHA,ISO-2024-009,Acinetobacter baumannii,Imipenem,2024,YEAR,,,,,,NOT_DEFINED,Automated,CLSI,M100-S33,,SRC-00109
+LAB_ALPHA,ISO-2024-010,Escherichia coli,Gentamicin,2024-03-02,DAY,2024-03-03,,,14.0,RESISTANT,Manual Kirby-Bauer,CLSI,M100-S33,,SRC-00110

@@ -27,6 +27,7 @@ from app.models.base import Base
 from app.models.laboratory import FacilityType, Laboratory
 from app.models.membership import LaboratoryMembership
 from app.models.organization import Organization
+from app.models.reference import Antibiotic, Organism
 from app.models.user import User, UserRole
 
 # Isolated in-memory async SQLite engine
@@ -183,3 +184,72 @@ async def user_headers(user_token: str) -> dict:
 async def admin_headers(admin_token: str) -> dict:
     """Return authorization headers for test_admin."""
     return {"Authorization": f"Bearer {admin_token}"}
+
+
+@pytest_asyncio.fixture
+async def test_organism(db_session: AsyncSession) -> Organism:
+    """Create and persist a reference organism."""
+    org = Organism(
+        id=uuid.uuid4(),
+        tax_id=573,
+        organism_group="Klebsiella pneumoniae",
+        scientific_name="Klebsiella pneumoniae",
+        genus="Klebsiella",
+        species="pneumoniae",
+    )
+    db_session.add(org)
+    await db_session.commit()
+    await db_session.refresh(org)
+    return org
+
+
+@pytest_asyncio.fixture
+async def test_antibiotic(db_session: AsyncSession) -> Antibiotic:
+    """Create and persist a reference antibiotic."""
+    abx = Antibiotic(
+        id=uuid.uuid4(),
+        name="Meropenem",
+        code="MEM",
+        drug_class="Carbapenems",
+        atc_code="J01DH02",
+    )
+    db_session.add(abx)
+    await db_session.commit()
+    await db_session.refresh(abx)
+    return abx
+
+
+@pytest_asyncio.fixture
+async def external_organization(db_session: AsyncSession) -> Organization:
+    """Create a separate external organization to test data isolation."""
+    org = Organization(
+        id=uuid.uuid4(),
+        name="External Hospital System",
+        code="EXT_HOSP",
+        country_code="FRA",
+    )
+    db_session.add(org)
+    await db_session.commit()
+    await db_session.refresh(org)
+    return org
+
+
+@pytest_asyncio.fixture
+async def external_laboratory(
+    db_session: AsyncSession,
+    external_organization: Organization,
+) -> Laboratory:
+    """Create a laboratory belonging to the external organization."""
+    lab = Laboratory(
+        id=uuid.uuid4(),
+        organization_id=external_organization.id,
+        lab_code="EXT_LAB_01",
+        name="External Microbiology Center",
+        facility_type=FacilityType.HOSPITAL_CLINICAL,
+        country="France",
+        is_active=True,
+    )
+    db_session.add(lab)
+    await db_session.commit()
+    await db_session.refresh(lab)
+    return lab
