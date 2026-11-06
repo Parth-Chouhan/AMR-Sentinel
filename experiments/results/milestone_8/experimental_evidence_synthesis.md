@@ -233,3 +233,4 @@ The experimental evidence synthesized in Milestone 8.3 establishes three primary
    Surveillance pipelines must decouple Phase I data qualification from Phase II sequential detection. Attempting to compensate for corrupted baselines inside the detection statistic is mathematically unsound.
 3. **Integration with Clinical LIS Rather Than Public Repositories:**  
    Future real-world validation requires direct integration with hospital Laboratory Information Systems (e.g., WHONET BacLink exports) where verified laboratory identifiers, consecutive monthly specimen volumes, and patient admission wards are preserved.
+

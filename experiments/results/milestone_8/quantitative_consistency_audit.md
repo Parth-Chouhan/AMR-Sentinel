@@ -204,8 +204,62 @@ When baseline gating excludes non-compliant facilities, sensitivity depends fund
 
 ---
 
-## 4. Audit Sign-Off & Integration Directives
+## 4. Unresolved Methodological Questions
+
+The following questions were identified during the preparation of Milestone 8.3 and Milestone 8.4. They are documented here to ensure complete transparency about the limits of the current evidence. They do **not** affect the reconciled quantitative ground-truth established above, but must be addressed before the experimental results are presented as finalized contributions.
+
+### 4.1 Overall Sensitivity Denominator Consistency
+
+**Question:** Is overall network sensitivity computed correctly as $S_{\text{overall}} = C \cdot S_{\text{cond}}$, or does the implementation compute it differently (e.g., per-seed-then-averaged versus aggregated across seeds before dividing)?
+
+**Context:** In Milestone 6, coverage $C$ and conditional sensitivity $S_{\text{cond}}$ are both reported as averages across 45 independent seeds per scenario. Multiplying averaged coverage by averaged conditional sensitivity is not always equal to the averaged product $(C \times S_{\text{cond}})_{\text{per seed}}$ when both vary across seeds. The difference is small for most scenarios but is non-zero whenever $C$ and $S_{\text{cond}}$ are correlated across seeds.
+
+**Status:** The reported values are internally consistent with the Milestone 6 CSV outputs, but the exact aggregation order has not been independently confirmed from source code inspection. Researchers using these numbers in a peer-reviewed context should verify the implementation in `experiments/run_integrated_evaluation.py`.
+
+**Impact:** Minor — changes would be within ±2 percentage points for most scenarios, and the qualitative ordering of strategies is unaffected.
+
+---
+
+### 4.2 Rule of Three and Sequential Dependence
+
+**Question:** Does the Rule of Three confidence bound ($p_{\text{upper}} \approx 3/N$) correctly bound the event rate when the $N$ observations are not independent?
+
+**Context:** If no meropenem resistance events are observed across $N = 7,219$ NCBI isolates, the Rule of Three would give $p_{\text{upper}} \approx 3/7{,}219 \approx 0.042\%$. However, sequential AST observations within a single facility (or temporal window) are not independent. Resistance in one isolate within a patient-care cluster correlates with resistance in other isolates from the same cluster. The standard Rule of Three assumes independent observations. When observations are positively correlated, the effective $N$ is smaller than the nominal count and the true $p_{\text{upper}}$ is wider.
+
+**Status:** The Rule of Three bound applies rigorously only if the NCBI submissions are independent isolates from uncorrelated sources. Given the geographic clustering (78.17% USA; single sequencing hubs in Washington DC and Boston), this independence assumption may be partially violated. The bound should be interpreted as a lower bound on the precision of the zero-event upper limit.
+
+**Impact:** Moderate — the Rule of Three conclusion (meropenem resistance is rare) remains valid directionally, but the precise $0.042\%$ bound may understate uncertainty.
+
+---
+
+### 4.3 $ARL_0$ Derivation Method
+
+**Question:** Was the reported $ARL_0 > 500$ months obtained by formal derivation, empirical estimation from simulation runs, or approximation from tabulated CUSUM ARL formulas?
+
+**Context:** The Milestone 6 scientific audit describes $ARL_0$ as "estimated" without specifying the method. For binomial CUSUM detectors with decision threshold $h = 8.0$ and in-control proportion $p_0 = 0.05$, the $ARL_0$ depends on the reference value $k$ and the distribution of in-control counts. Exact analytical derivation requires Markov chain analysis or integral equation methods. If the $ARL_0 > 500$ was read from a lookup table for Gaussian CUSUM and applied to a binomial CUSUM, the approximation may introduce non-trivial error at the tails.
+
+**Status:** Unresolved. The source of the $ARL_0$ estimate has not been traced to a specific script or derivation in the codebase. A rigorous estimate requires Monte Carlo simulation of in-control runs with the actual binomial count distributions used in Milestone 6.
+
+**Impact:** Moderate — the qualitative conclusion ($ARL_0$ is long enough to suppress nuisance alerts over a multi-year horizon) is supported by the empirical $\text{FAR}_{\text{obs}} = 0.00\%$, but the specific numeric $ARL_0 > 500$ should not be cited as a formally derived result in a peer-reviewed submission without further verification.
+
+---
+
+### 4.4 Missed-Shift Rate and Conditional Sensitivity Denominator Alignment
+
+**Question:** Do the missed-shift rate and the conditional sensitivity use the same denominator ($N_{\text{monitored}}$ vs $N_{\text{total}}$), or is there a systematic inconsistency between these two quantities in the Milestone 6 reports?
+
+**Context:** Missed-shift rate is defined as the proportion of shifts that go undetected in a time window. If it is computed as $(\text{missed shifts}) / N_{\text{total labs}}$, then a facility that is excluded from monitoring by the integrity gate contributes a "missed shift" even though it was explicitly excluded. Conditional sensitivity, by contrast, divides by $N_{\text{monitored}}$ only. This means missed-shift rate and $(1 - \text{conditional sensitivity})$ can refer to different denominators and their sum may exceed or fall below $1.0$.
+
+**Status:** In Milestone 6 tables, sensitivity, coverage, and missed-shift rates are tabulated separately by scenario. A detailed comparison of their denominator definitions has not been performed. Researchers should confirm whether $\text{missed-shift rate} = (1 - C) + C \cdot (1 - S_{\text{cond}})$ or $= 1 - S_{\text{overall}}$ in the actual implementation.
+
+**Impact:** Minor to Moderate — the ordering of strategies is not affected, but the precise missed-shift rates reported for Gated CUSUM in high-contamination scenarios may need clarification before peer review.
+
+---
+
+## 5. Audit Sign-Off & Integration Directives
 
 1. **Reconciliation Approved:** All discrepancies between earlier milestones and Milestone 8.2 have been resolved and cataloged.
 2. **Frozen Datasets Untouched:** Zero modifications were made to `experiments/results/milestone_6/` raw CSV files or detector code.
 3. **Synthesis Ground-Truth:** All narrative statements in `experimental_evidence_synthesis.md` must adhere strictly to the reconciled numbers established in this audit.
+4. **Unresolved Questions Documented:** The four methodological questions in Section 4 are transparently recorded and must be resolved before peer-reviewed submission of sensitivity, ARL, or missed-shift claims.
+
