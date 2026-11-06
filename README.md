@@ -1,4 +1,4 @@
-﻿﻿# AMR Sentinel
+﻿﻿﻿# AMR Sentinel
 
 > **All data in this repository is entirely synthetic and generated programmatically.
 > No real patient records, clinical specimens, or identifiable health data are used or implied.**
@@ -23,7 +23,8 @@ This repository delivers:
   - **Milestone 9.1: Software Architecture Audit** (modular monolith architecture specification, multi-tenant DB schema design, API contract definition)
   - **Milestone 9.2: Backend Application Foundation and Persistence Setup** (FastAPI, SQLAlchemy 2.0 async, Alembic migrations, PostgreSQL/SQLite persistence, JWT authentication & RBAC — 292 tests passing)
   - **Milestone 9.3: AST Data Ingestion and Laboratory Data Management** (multi-tenant laboratory management, microbiology reference dictionaries, CSV/JSON AST batch ingestion, row-level validation feedback, denominator-safeguarded monthly aggregation � 313 tests passing)
-  - **Milestone 9.4: Statistical Detection Engine Integration** (Phase I baseline integrity assessment, Phase II prospective CUSUM surveillance, alert lifecycle management, baseline eligibility gating with override controls � 339 tests passing)
+  - **Milestone 9.4: Statistical Detection Engine Integration** (Phase I baseline integrity assessment, Phase II prospective CUSUM surveillance, alert lifecycle management, baseline eligibility gating with override controls — 339 tests passing)
+  - **Milestone 9.5: Backend Integration, PostgreSQL Verification & Reliability Hardening** (PostgreSQL 18 live integration, Alembic upgrade/downgrade/re-upgrade verification, transaction rollback safeguards, savepoint isolation — 355 total tests passing [339 SQLite + 16 PostgreSQL])
 
 ---
 

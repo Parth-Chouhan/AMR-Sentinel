@@ -15,8 +15,16 @@ from app.models import Base
 # access to the values within the .ini file in use.
 config = context.config
 
-# Set sqlalchemy.url from our Pydantic settings
-config.set_main_option("sqlalchemy.url", settings.DATABASE_SYNC_URL)
+# Allow CLI override (-x db_url=...), environment variable, configured main_option, or settings
+cmd_x = context.get_x_argument(as_dictionary=True)
+existing_url = config.get_main_option("sqlalchemy.url")
+target_url = (
+    cmd_x.get("db_url")
+    or os.environ.get("ALEMBIC_DATABASE_URL")
+    or (existing_url if existing_url and not existing_url.startswith("%") else None)
+    or settings.DATABASE_SYNC_URL
+)
+config.set_main_option("sqlalchemy.url", target_url)
 
 # Interpret the config file for Python logging.
 if config.config_file_name is not None:
@@ -43,13 +51,14 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
+    url = config.get_main_option("sqlalchemy.url")
+    is_sqlite = "sqlite" in url.lower()
+
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
-
-    is_sqlite = "sqlite" in settings.DATABASE_SYNC_URL.lower()
 
     with connectable.connect() as connection:
         context.configure(

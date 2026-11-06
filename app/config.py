@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # Synchronous URL for Alembic migrations and sync scripts
     DATABASE_SYNC_URL: str = "sqlite:///./amr_sentinel.db"
 
+    # Dedicated PostgreSQL Test Database URLs (Milestone 9.5)
+    TEST_DATABASE_URL: Optional[str] = None
+    TEST_DATABASE_SYNC_URL: Optional[str] = None
+
     # Security & Cryptography
     SECRET_KEY: str = "dev-insecure-secret-key-change-in-production-min-32-chars-long"
     ALGORITHM: str = "HS256"
