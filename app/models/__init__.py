@@ -27,6 +27,13 @@ from app.models.ast import (
     ASTObservation,
     MonthlyASTAggregate,
 )
+from app.models.surveillance import (
+    AlertStatus,
+    BaselineAssessment,
+    BaselineEligibilityStatus,
+    DetectionRun,
+    SurveillanceAlert,
+)
 
 __all__ = [
     "Base",
@@ -51,4 +58,9 @@ __all__ = [
     "ASTIngestionJob",
     "ASTObservation",
     "MonthlyASTAggregate",
+    "BaselineEligibilityStatus",
+    "AlertStatus",
+    "BaselineAssessment",
+    "DetectionRun",
+    "SurveillanceAlert",
 ]

@@ -1,4 +1,4 @@
-# AMR Sentinel
+﻿﻿# AMR Sentinel
 
 > **All data in this repository is entirely synthetic and generated programmatically.
 > No real patient records, clinical specimens, or identifiable health data are used or implied.**
@@ -22,7 +22,8 @@ This repository delivers:
 - **Milestone 9: Full-Stack Software Product Transition**
   - **Milestone 9.1: Software Architecture Audit** (modular monolith architecture specification, multi-tenant DB schema design, API contract definition)
   - **Milestone 9.2: Backend Application Foundation and Persistence Setup** (FastAPI, SQLAlchemy 2.0 async, Alembic migrations, PostgreSQL/SQLite persistence, JWT authentication & RBAC — 292 tests passing)
-  - **Milestone 9.3: AST Data Ingestion and Laboratory Data Management** (multi-tenant laboratory management, microbiology reference dictionaries, CSV/JSON AST batch ingestion, row-level validation feedback, denominator-safeguarded monthly aggregation — 313 tests passing)
+  - **Milestone 9.3: AST Data Ingestion and Laboratory Data Management** (multi-tenant laboratory management, microbiology reference dictionaries, CSV/JSON AST batch ingestion, row-level validation feedback, denominator-safeguarded monthly aggregation � 313 tests passing)
+  - **Milestone 9.4: Statistical Detection Engine Integration** (Phase I baseline integrity assessment, Phase II prospective CUSUM surveillance, alert lifecycle management, baseline eligibility gating with override controls � 339 tests passing)
 
 ---
 
@@ -320,6 +321,80 @@ curl -X POST "http://localhost:8000/api/v1/ast/observations/upload" \
   -F "file=@data/synthetic/ast_upload_example.csv"
 ```
 
+
+---
+
+## Milestone 9.4: Statistical Detection Engine Integration
+
+### Overview
+
+Milestone 9.4 connects the validated research statistical modules (src/baseline_integrity.py, src/detector_cusum.py) to the FastAPI backend, enabling end-to-end baseline assessment and prospective CUSUM surveillance through REST API endpoints with full database persistence.
+
+> **Non-clinical scope**: AMR Sentinel processes synthetic data only. It is not validated on real longitudinal laboratory data and is not intended for clinical or prescribing decisions.
+
+### Phase I — Baseline Integrity Assessment
+
+The BaselineAssessmentService calls BaselineIntegrityEngine.evaluate_laboratory() with the correct argument signature (lab_id: str, lab_obs: pd.DataFrame). It builds a 12-row calibration DataFrame (YYYY-MM months → sequential integer month indices 0–11) from persisted MonthlyASTAggregate records, encoding missing months as NaN rows.
+
+**Classification logic (from src/baseline_integrity.py):**
+- **ACCEPTED**: ≥ 6 valid months, ≥ 75% coverage, ≥ 100 pooled tested isolates, no significant trend (α=0.05), no detected change point (α=0.05, Bonferroni-corrected).
+- **REVIEW**: Statistically ambiguous — triggered by: significant increasing/decreasing trend, detected change point, low sample volume (< 100 isolates), or wide Wilson CI (> 0.25). Baseline is estimated but monitoring is prohibited without override.
+- **REJECTED**: Structural failure — < 6 valid months, < 75% coverage, zero total tested, or duplicate calendar month records. Baseline is not estimated.
+
+**Key distinction**: Low volume (< 100 isolates) triggers REVIEW (not REJECTED) because all 12 months may be valid. REJECTED requires a structural completeness failure.
+
+### Phase II — Prospective CUSUM Monitoring
+
+The SurveillanceMonitoringService enforces strict baseline eligibility gating:
+- REJECTED baselines → HTTP 400, never overrideable.
+- REVIEW baselines without approved override → HTTP 400.
+- REVIEW + is_override_approved=True → monitoring proceeds.
+- ACCEPTED baselines → monitoring proceeds immediately.
+
+**Frozen detector parameters** (src/detector_cusum.py):
+- delta = 0.10 (target absolute resistance increase)
+- h = 8.0 (alarm decision threshold, S_t ≥ h → alert)
+- calibration_months = 12
+
+**Missing month handling**: 
+_tested=0 rows are passed to the detector (not NaN), which correctly carries the CUSUM score S_t forward unchanged (disposition="invalid"), no alert raised.
+
+### Override Controls
+
+Only GLOBAL_ADMIN, NETWORK_EPIDEMIOLOGIST, and LAB_DIRECTOR roles may approve REVIEW overrides. Each override records: override_approved_by_user_id, override_timestamp, override_justification, is_research_override.
+
+### Alert Lifecycle States
+
+| State | Transition Rules |
+|:------|:----------------|
+| NEW | Initial state for all threshold-crossing alerts |
+| ACKNOWLEDGED | Records cknowledged_by_user_id + cknowledged_at |
+| UNDER_INVESTIGATION | Accepts investigation notes |
+| RESOLVED | Records esolved_by_user_id + esolved_at |
+| DISMISSED | Requires non-empty dismissal_reason (HTTP 400 if absent) |
+
+### New API Endpoints (Milestone 9.4)
+
+| Method | Path | Description |
+|:-------|:-----|:------------|
+| POST | /api/v1/baselines/assess | Run Phase I baseline integrity assessment |
+| GET | /api/v1/baselines | List baseline assessments for a laboratory |
+| GET | /api/v1/baselines/{id} | Get baseline assessment details |
+| POST | /api/v1/baselines/{id}/override | Approve REVIEW override (authorized roles only) |
+| POST | /api/v1/detection/execute | Execute Phase II CUSUM detection run |
+| GET | /api/v1/detection/runs | List detection runs for a laboratory |
+| GET | /api/v1/detection/runs/{run_id} | Get detection run details |
+| GET | /api/v1/alerts | List alerts (filterable by status, organism, antibiotic) |
+| GET | /api/v1/alerts/{alert_id} | Get alert details |
+| PATCH | /api/v1/alerts/{alert_id}/status | Update alert lifecycle status |
+
+### Alembic Migration Chain
+
+`
+108ca3a075ba → initial schema
+9f9a4c58217f → AST observation and aggregate models
+fff87ee0bf8c → baseline_assessments, detection_runs, surveillance_alerts
+`
 ---
 
 ## Scientific Safeguards & Research Integrity
