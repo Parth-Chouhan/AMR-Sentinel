@@ -19,3 +19,12 @@ Thumbs.db
 # External API download cache
 data/external/ncbi/cache/
 
+# Environment files & secrets
+.env
+.env.local
+
+# Local SQLite databases for testing
+*.db
+*.sqlite
+*.sqlite3
+test.db

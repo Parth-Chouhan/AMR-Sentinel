@@ -17,6 +17,11 @@ This repository delivers:
 - **Milestone 5: Baseline Integrity and Calibration Engine** (statistical historical validation, completeness screening, weighted logistic trend detection, profile likelihood-ratio change-point testing, and Wilson score uncertainty intervals)
 - **Milestone 5.1: Scientific and Statistical Audit** (Bonferroni multiple-testing correction for change-point scan, analytical Fisher information for trend standard errors, expanded contamination sensitivity grid, strict baseline mode, false review analysis — 230 tests passing)
 - **Milestone 6: End-to-End Integrated Research Evaluation Framework** (paired multi-strategy benchmarking across 15 scenarios and 30 independent evaluation seeds, comparing Fixed-Threshold, Unscreened CUSUM, Integrity-Gated CUSUM, and Review Override arms — 240 tests passing)
+- **Milestone 7: External AST Evidence Ingestion** (NCBI AST real-world descriptive analysis and metadata recovery)
+- **Milestone 8: Research Problem Formulation, Gap Analysis & Academic Synthesis** (269 research tests passing)
+- **Milestone 9: Full-Stack Software Product Transition**
+  - **Milestone 9.1: Software Architecture Audit** (modular monolith architecture specification, multi-tenant DB schema design, API contract definition)
+  - **Milestone 9.2: Backend Application Foundation and Persistence Setup** (FastAPI, SQLAlchemy 2.0 async, Alembic migrations, PostgreSQL/SQLite persistence, JWT authentication & RBAC — 292 tests passing)
 
 ---
 
@@ -186,17 +191,72 @@ Outputs tabular summaries and 10 plots in `experiments/results/milestone_6/`.
 ```bash
 pytest tests/ -v
 ```
-**240 tests passing** across 10 test suites:
-- `tests/test_generator.py` (53 tests)
-- `tests/test_stress_scenarios.py` (9 tests)
-- `tests/test_detector_threshold.py` (48 tests)
-- `tests/test_detector_cusum.py` (36 tests)
-- `tests/test_baseline_estimator.py` (5 tests)
-- `tests/test_baseline_integrity.py` (15 tests)
-- `tests/test_evaluator.py` (59 tests)
-- `tests/test_audit_milestone_5_1.py` (5 tests)
-- `tests/test_integrated_pipeline.py` (6 tests)
-- `tests/test_integrated_evaluator.py` (4 tests)
+**292 tests passing** across 14 test suites:
+- Research & Statistical Engine (269 tests):
+  - `tests/test_generator.py` (53 tests)
+  - `tests/test_stress_scenarios.py` (9 tests)
+  - `tests/test_detector_threshold.py` (48 tests)
+  - `tests/test_detector_cusum.py` (36 tests)
+  - `tests/test_baseline_estimator.py` (5 tests)
+  - `tests/test_baseline_integrity.py` (15 tests)
+  - `tests/test_evaluator.py` (59 tests)
+  - `tests/test_audit_milestone_5_1.py` (5 tests)
+  - `tests/test_integrated_pipeline.py` (6 tests)
+  - `tests/test_integrated_evaluator.py` (4 tests)
+  - `tests/test_ncbi_metadata_recovery.py` (7 tests)
+  - `tests/test_external_ast_analysis.py` (22 tests)
+- Backend Application & Persistence (23 tests):
+  - `tests/backend/test_health.py` (3 tests)
+  - `tests/backend/test_models.py` (5 tests)
+  - `tests/backend/test_auth.py` (8 tests)
+  - `tests/backend/test_users.py` (7 tests)
+
+---
+
+## Backend Application Platform (Milestone 9)
+
+AMR Sentinel is packaged as a modular monolith backend powered by **FastAPI**, **SQLAlchemy 2.0 (async)**, **Pydantic v2**, and **Alembic**.
+
+### Technology Stack
+- **API Framework**: FastAPI with OpenAPI 3.1 & Swagger UI docs.
+- **ORM & Data Layer**: SQLAlchemy 2.0 with asynchronous engine (`asyncpg` for PostgreSQL, `aiosqlite` for SQLite testing).
+- **Database Migrations**: Alembic.
+- **Authentication & Security**: Passwords hashed with `bcrypt`, JWT access tokens encoded/decoded via `pyjwt[crypto]`, role-based access control (RBAC).
+
+### Quick Start Guide
+
+#### 1. Environment Configuration
+Copy `.env.example` to `.env`:
+```bash
+cp .env.example .env
+```
+Ensure required settings such as `DATABASE_URL`, `DATABASE_SYNC_URL`, and `SECRET_KEY` are configured.
+
+#### 2. Apply Database Migrations
+Run Alembic migrations to create the core schema (`organizations`, `users`, `laboratories`, `laboratory_memberships`):
+```bash
+alembic upgrade head
+```
+
+#### 3. Launch Development Server
+Start the Uvicorn ASGI server with live reloading:
+```bash
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+Interactive API documentation will be available at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+#### 4. Core Endpoints
+- `GET /`: Platform metadata, active environment, and documentation links.
+- `GET /api/v1/health`: System health probe verifying database connectivity (never leaks credentials on failure).
+- `POST /api/v1/auth/login`: Issue JWT Bearer access token from email and password.
+- `GET /api/v1/users/me`: Return authenticated user profile and assigned laboratory memberships.
+
+#### 5. Run Backend Test Suite
+```bash
+pytest tests/backend/ -v
+```
 
 ---
 

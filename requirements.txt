@@ -1,5 +1,28 @@
+# Core statistical & scientific dependencies
 numpy>=1.24
 pandas>=2.0
 scipy>=1.11
 matplotlib>=3.7
 pytest>=7.4
+
+# Backend web framework & persistence (Milestone 9)
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+pydantic>=2.6.0
+pydantic-settings>=2.2.0
+email-validator>=2.1.0
+sqlalchemy>=2.0.0
+alembic>=1.13.0
+asyncpg>=0.29.0
+psycopg[binary]>=3.1.0
+aiosqlite>=0.20.0
+greenlet>=3.0.0
+python-multipart>=0.0.9
+
+# Security & Authentication
+pyjwt[crypto]>=2.8.0
+bcrypt>=4.1.0
+
+# Testing & HTTP clients
+pytest-asyncio>=0.23.0
+httpx>=0.27.0
