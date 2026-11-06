@@ -259,7 +259,19 @@ class ASTIngestionService:
     @classmethod
     def parse_csv_content(cls, content: str) -> List[Dict[str, Any]]:
         """Parse raw CSV text into a list of row dictionaries."""
+        if not content or not content.strip():
+            raise ValueError("CSV file content is empty.")
+
         reader = csv.DictReader(io.StringIO(content))
+        if not reader.fieldnames:
+            raise ValueError("CSV missing required column headers.")
+
+        field_set = {f.strip().lower() for f in reader.fieldnames if f}
+        has_org = any(f in field_set for f in ("organism", "organism_name", "scientific_name"))
+        has_abx = any(f in field_set for f in ("antibiotic", "antibiotic_code", "antibiotic_name"))
+        if not has_org or not has_abx:
+            raise ValueError("CSV missing required column headers: must include organism and antibiotic columns.")
+
         rows = []
         for row in reader:
             # Strip whitespace from keys and values

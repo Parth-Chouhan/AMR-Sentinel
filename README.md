@@ -1,4 +1,4 @@
-﻿﻿﻿# AMR Sentinel
+﻿# AMR Sentinel
 
 > **All data in this repository is entirely synthetic and generated programmatically.
 > No real patient records, clinical specimens, or identifiable health data are used or implied.**
@@ -24,7 +24,7 @@ This repository delivers:
   - **Milestone 9.2: Backend Application Foundation and Persistence Setup** (FastAPI, SQLAlchemy 2.0 async, Alembic migrations, PostgreSQL/SQLite persistence, JWT authentication & RBAC — 292 tests passing)
   - **Milestone 9.3: AST Data Ingestion and Laboratory Data Management** (multi-tenant laboratory management, microbiology reference dictionaries, CSV/JSON AST batch ingestion, row-level validation feedback, denominator-safeguarded monthly aggregation � 313 tests passing)
   - **Milestone 9.4: Statistical Detection Engine Integration** (Phase I baseline integrity assessment, Phase II prospective CUSUM surveillance, alert lifecycle management, baseline eligibility gating with override controls — 339 tests passing)
-  - **Milestone 9.5: Backend Integration, PostgreSQL Verification & Reliability Hardening** (PostgreSQL 18 live integration, Alembic upgrade/downgrade/re-upgrade verification, transaction rollback safeguards, savepoint isolation — 355 total tests passing [339 SQLite + 16 PostgreSQL])
+  - **Milestone 9.5: Backend Integration, PostgreSQL Verification & Reliability Hardening** (PostgreSQL 18 live integration, Alembic migration cycle verification, transaction rollback safeguards, full 19-step end-to-end API surveillance workflow, and comprehensive negative scenario testing — 365 total tests passing [339 SQLite + 26 PostgreSQL])
 
 ---
 
@@ -391,11 +391,66 @@ Only GLOBAL_ADMIN, NETWORK_EPIDEMIOLOGIST, and LAB_DIRECTOR roles may approve RE
 
 ### Alembic Migration Chain
 
-`
+```
 108ca3a075ba → initial schema
 9f9a4c58217f → AST observation and aggregate models
 fff87ee0bf8c → baseline_assessments, detection_runs, surveillance_alerts
-`
+```
+
+---
+
+## Milestone 9.5 — PostgreSQL Verification & End-to-End Surveillance Workflow
+
+Milestone 9.5 hardens the backend infrastructure and validates the complete surveillance pipeline against live PostgreSQL 18.
+
+### Architecture & Reliability Highlights
+
+1. **Dual-Dialect Compatibility**: Seamless support for SQLite (in-memory test isolation) and PostgreSQL 18 (production/integration), utilizing SQLAlchemy 2.0 with async drivers (`postgresql+asyncpg`) for API handlers and sync drivers (`postgresql+psycopg`) for Alembic migrations.
+2. **Transactional Integrity & Rollback Safeguards**: All multi-step workflows (batch ingestion, aggregation, baseline assessment, CUSUM execution) execute inside atomic database transactions. Failures during batch operations roll back cleanly with zero partial record contamination.
+3. **Savepoint-Isolated Testing**: Integration tests run within nested transactions (SAVEPOINTs) using `join_transaction_mode="create_savepoint"`, guaranteeing absolute test isolation and zero residual database artifacts between test cases.
+4. **Full 19-Step End-to-End API Surveillance Pipeline**:
+   - Step 1: JWT Authentication (`POST /api/v1/auth/login`)
+   - Step 2: Laboratory Discovery & Verification (`GET /api/v1/laboratories/{id}`)
+   - Step 3: AST Batch File Upload (`POST /api/v1/ast/observations/upload`)
+   - Step 4: Ingestion Job Tracking (`GET /api/v1/ast/ingestion-jobs/{id}`)
+   - Step 5: AST Observation Inspection & Clean MIC vs Disk Diffusion Separation
+   - Step 6: Monthly Surveillance Aggregation (`POST /api/v1/ast/aggregates/compute`)
+   - Step 7: Aggregate Retrieval & Denominator Verification (`GET /api/v1/ast/aggregates`)
+   - Step 8: Historical Baseline Assessment (`POST /api/v1/baselines/assess`)
+   - Step 9: Baseline Qualification Verification (`ACCEPTED` with Wilson Score 95% CIs)
+   - Step 10: Epidemiological Review Override Execution (`POST /api/v1/baselines/{id}/override`)
+   - Step 11: Prospective Monitoring Dataset Ingestion & Monthly Aggregation
+   - Step 12: Sequential Binomial CUSUM Monitoring Execution (`POST /api/v1/detection/execute`, $\delta=0.10, h=8.0$)
+   - Step 13: Detection Run Retrieval & Telemetry (`GET /api/v1/detection/runs/{id}`)
+   - Step 14: Surveillance Alerts Retrieval (`GET /api/v1/alerts`)
+   - Step 15: Statistical Alarm Evidence Verification ($S_t \ge h=8.0$)
+   - Step 16: Alert Acknowledgment (`PATCH /api/v1/alerts/{id}/status` -> `ACKNOWLEDGED`)
+   - Step 17: Epidemiological Investigation (`PATCH /api/v1/alerts/{id}/status` -> `UNDER_INVESTIGATION`)
+   - Step 18: Alert Resolution & Dismissal (`PATCH /api/v1/alerts/{id}/status` -> `RESOLVED` / `DISMISSED`)
+   - Step 19: Database Relational Consistency & Audit Trail Verification
+5. **Comprehensive Negative Scenario Safeguards**:
+   - Malformed/empty CSV upload -> HTTP 400 Bad Request
+   - Missing required payload parameters -> HTTP 422 Unprocessable Entity
+   - Unassigned technician laboratory access -> HTTP 403 Forbidden
+   - Cross-organization tenant isolation -> HTTP 404 Not Found
+   - Unauthorized role baseline override attempt -> HTTP 403 Forbidden
+   - Detection execution on `REJECTED` baseline -> HTTP 400 Bad Request
+   - Detection execution on unapproved `REVIEW` baseline -> HTTP 400 Bad Request
+   - Alert dismissal without mandatory justification -> HTTP 400 Bad Request
+   - Non-existent resource identifiers -> HTTP 404 Not Found
+
+### Running the Test Suites
+
+```bash
+# 1. Run the fast in-memory SQLite regression test suite (339 tests)
+pytest -q
+
+# 2. Run dedicated PostgreSQL integration & end-to-end test suite (26 tests)
+pytest tests/postgres --postgres -v
+
+# 3. Run the complete combined test suite (365 tests)
+pytest --postgres -q
+```
 ---
 
 ## Scientific Safeguards & Research Integrity

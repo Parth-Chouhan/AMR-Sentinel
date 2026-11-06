@@ -152,6 +152,43 @@ async def pg_admin(pg_session: AsyncSession, pg_organization: Organization) -> U
 
 
 @pytest_asyncio.fixture
+async def pg_director(pg_session: AsyncSession, pg_organization: Organization) -> User:
+    """Create and persist a laboratory director user in PostgreSQL."""
+    suffix = uuid.uuid4().hex[:6]
+    director = User(
+        id=uuid.uuid4(),
+        organization_id=pg_organization.id,
+        email=f"director_{suffix}@pgsentinel.org",
+        hashed_password=hash_password("directorpass123"),
+        full_name="Postgres Lab Director",
+        role=UserRole.LAB_DIRECTOR.value,
+        is_active=True,
+    )
+    pg_session.add(director)
+    await pg_session.flush()
+    return director
+
+
+@pytest_asyncio.fixture
+async def pg_membership(
+    pg_session: AsyncSession,
+    pg_user: User,
+    pg_laboratory: Laboratory,
+) -> LaboratoryMembership:
+    """Create and persist a LaboratoryMembership granting ADMIN permission to pg_user."""
+    from app.models.membership import LaboratoryMembership, LaboratoryPermission
+    membership = LaboratoryMembership(
+        id=uuid.uuid4(),
+        user_id=pg_user.id,
+        laboratory_id=pg_laboratory.id,
+        permission_level=LaboratoryPermission.ADMIN,
+    )
+    pg_session.add(membership)
+    await pg_session.flush()
+    return membership
+
+
+@pytest_asyncio.fixture
 async def pg_user_headers(pg_user: User) -> dict:
     """Return authorization headers for pg_user."""
     claims = {
@@ -159,6 +196,17 @@ async def pg_user_headers(pg_user: User) -> dict:
         "role": pg_user.role,
     }
     token = create_access_token(subject=str(pg_user.id), claims=claims)
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest_asyncio.fixture
+async def pg_director_headers(pg_director: User) -> dict:
+    """Return authorization headers for pg_director."""
+    claims = {
+        "org_id": str(pg_director.organization_id),
+        "role": pg_director.role,
+    }
+    token = create_access_token(subject=str(pg_director.id), claims=claims)
     return {"Authorization": f"Bearer {token}"}
 
 
