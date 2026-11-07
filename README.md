@@ -24,7 +24,7 @@ This repository delivers:
   - **Milestone 9.2: Backend Application Foundation and Persistence Setup** (FastAPI, SQLAlchemy 2.0 async, Alembic migrations, PostgreSQL/SQLite persistence, JWT authentication & RBAC — 292 tests passing)
   - **Milestone 9.3: AST Data Ingestion and Laboratory Data Management** (multi-tenant laboratory management, microbiology reference dictionaries, CSV/JSON AST batch ingestion, row-level validation feedback, denominator-safeguarded monthly aggregation — 313 tests passing)
   - **Milestone 9.4: Statistical Detection Engine Integration** (Phase I baseline integrity assessment, Phase II prospective CUSUM surveillance, alert lifecycle management, baseline eligibility gating with override controls — 339 tests passing)
-  - **Milestone 9.5: Backend Integration, PostgreSQL Verification & Reliability Hardening** (PostgreSQL 18 live integration, Alembic migration cycle verification, transaction rollback safeguards, full 19-step end-to-end API surveillance workflow, comprehensive negative scenario testing, concurrency/idempotency hardening, atomic upserts, alert state machine, and duplicate processing protection — 373 total tests passing [339 SQLite + 34 PostgreSQL])
+  - **Milestone 9.5: Backend Integration, PostgreSQL Verification & Reliability Hardening** (PostgreSQL 18 live integration, Alembic migration cycle verification, transaction rollback safeguards, full 19-step end-to-end API surveillance workflow, comprehensive negative scenario testing, concurrency/idempotency hardening, atomic upserts, alert state machine, security & API reliability audit, HTTP security headers, and multi-tenant IDOR protection — 400 total tests passing [359 SQLite + 41 PostgreSQL])
 
 ---
 
@@ -194,7 +194,7 @@ Outputs tabular summaries and 10 plots in `experiments/results/milestone_6/`.
 ```bash
 pytest tests/ -v
 ```
-**373 tests passing** across 23 test suites:
+**400 tests passing** across 25 test suites:
 - Research & Statistical Engine (269 tests):
   - `tests/test_generator.py` (53 tests)
   - `tests/test_stress_scenarios.py` (9 tests)
@@ -222,12 +222,15 @@ pytest tests/ -v
   - `tests/backend/test_baseline_assessment.py`
   - `tests/backend/test_surveillance_monitoring.py`
   - `tests/backend/test_alert_lifecycle.py`
-- PostgreSQL Integration & Concurrency (34 tests):
+- Backend Security & API Reliability (20 tests):
+  - `tests/backend/test_security_audit.py` (20 tests)
+- PostgreSQL Integration, Concurrency & Security (41 tests):
   - `tests/postgres/test_postgres_lifecycle.py` (11 tests)
   - `tests/postgres/test_postgres_e2e_workflow.py` (1 test)
   - `tests/postgres/test_postgres_negative_scenarios.py` (9 tests)
   - `tests/postgres/test_postgres_transactions.py` (4 tests)
   - `tests/postgres/test_postgres_concurrency.py` (8 tests)
+  - `tests/postgres/test_postgres_security.py` (7 tests)
 
 ---
 
@@ -509,16 +512,47 @@ Phase D hardens every pipeline stage against concurrent requests, repeated opera
 2. **Cross-batch deduplication scope**: Deduplication pre-fetches existing records for the target laboratory. Very large laboratories with millions of historical observations may benefit from date-range scoping in future milestones.
 3. **SQLAlchemy async session concurrency**: `asyncio.gather` with a shared async session causes `IllegalStateChangeError`. True concurrent database operations require separate connections/sessions.
 
+### Phase E — Security & API Reliability Audit
+
+Phase E performs a comprehensive security and reliability audit of the FastAPI backend, implementing defensive safeguards against authentication bypass, multi-tenant leakage, input overflows, and missing headers.
+
+#### Security & Reliability Hardening
+
+1. **JWT Authentication & Token Validation**:
+   - Mandatory `exp` and `sub` claims enforced via `options={"require": ["exp", "sub"]}` in PyJWT decoding.
+   - Algorithm-switching attacks strictly prevented (`algorithms=[settings.ALGORITHM]`).
+   - Expired, forged, malformed, non-UUID, and missing tokens rejected with HTTP 401 Unauthorized.
+   - Deactivated user accounts rejected with HTTP 403 Forbidden.
+2. **Password Cryptography & Bcrypt Safety**:
+   - Passwords truncated to 72 bytes prior to bcrypt hashing and verification, eliminating native bcrypt 4.x `ValueError` exceptions on oversized inputs.
+   - Schema enforcement of 8–72 characters on user passwords.
+3. **Production Secret Safeguards**:
+   - Pydantic model validator prevents application startup in `APP_ENV=production` if `SECRET_KEY` is the default development key or fewer than 32 characters.
+4. **HTTP Security Response Headers**:
+   - Injected on all endpoints via ASGI middleware:
+     - `X-Content-Type-Options: nosniff` (MIME sniffing prevention)
+     - `X-Frame-Options: DENY` (clickjacking protection)
+     - `X-XSS-Protection: 0` (modern standard)
+     - `Referrer-Policy: strict-origin-when-cross-origin`
+     - `Permissions-Policy: geolocation=(), camera=(), microphone=()`
+     - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (in production mode)
+5. **Multi-Tenant Concealment & IDOR Prevention**:
+   - Cross-organization queries and direct object requests (observations, ingestion jobs, baselines, detection runs, alerts) return HTTP 404 Not Found rather than 403, preventing cross-tenant resource enumeration.
+6. **Input Boundaries & Query Pagination**:
+   - `ASTBatchUploadRequest` enforces a maximum batch size of 5,000 observations.
+   - Bounded string lengths on investigation notes (2,000 chars), dismissal reasons (1,000 chars), and override justifications (2,000 chars).
+   - Safe pagination (`limit` default 50, max 500; `offset` default 0) applied to baseline and detection run listings.
+
 ### Running the Test Suites
 
 ```bash
-# 1. Run the fast in-memory SQLite regression test suite (339 tests)
+# 1. Run the fast in-memory SQLite regression test suite (359 tests)
 pytest -q
 
-# 2. Run dedicated PostgreSQL integration & end-to-end test suite (34 tests)
+# 2. Run dedicated PostgreSQL integration, concurrency & security suite (41 tests)
 pytest tests/postgres --postgres -v
 
-# 3. Run the complete combined test suite (373 tests)
+# 3. Run the complete combined test suite (400 tests)
 pytest --postgres -q
 ```
 ---

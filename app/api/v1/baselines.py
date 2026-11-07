@@ -64,6 +64,8 @@ async def list_baselines(
     organism_id: Optional[uuid.UUID] = Query(default=None),
     antibiotic_id: Optional[uuid.UUID] = Query(default=None),
     integrity_status: Optional[str] = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> List[BaselineAssessment]:
@@ -87,7 +89,7 @@ async def list_baselines(
     if integrity_status:
         stmt = stmt.where(BaselineAssessment.integrity_status == integrity_status.upper())
 
-    stmt = stmt.order_by(BaselineAssessment.created_at.desc())
+    stmt = stmt.order_by(BaselineAssessment.created_at.desc()).offset(offset).limit(limit)
     result = await db.execute(stmt)
     return result.scalars().all()
 

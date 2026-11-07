@@ -14,17 +14,21 @@ from app.config import settings
 
 
 def hash_password(password: str) -> str:
-    """Hash a plain text password using bcrypt with standard salt rounds."""
-    pwd_bytes = password.encode("utf-8")
+    """Hash a plain text password using bcrypt with standard salt rounds.
+    Truncates input to 72 bytes to conform to native bcrypt algorithm limits.
+    """
+    pwd_bytes = password.encode("utf-8")[:72]
     salt = bcrypt.gensalt(rounds=12)
     return bcrypt.hashpw(pwd_bytes, salt).decode("utf-8")
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a plain text password against a stored bcrypt hash."""
+    """Verify a plain text password against a stored bcrypt hash.
+    Safely handles passwords exceeding 72 bytes without unhandled exceptions.
+    """
     try:
         return bcrypt.checkpw(
-            plain_password.encode("utf-8"),
+            plain_password.encode("utf-8")[:72],
             hashed_password.encode("utf-8"),
         )
     except Exception:
@@ -64,10 +68,12 @@ def create_access_token(
 def decode_access_token(token: str) -> Dict[str, Any]:
     """
     Decode and validate a JWT access token.
-    Raises jwt.PyJWTError (e.g. ExpiredSignatureError, InvalidTokenError) on failure.
+    Raises jwt.PyJWTError (e.g. ExpiredSignatureError, InvalidTokenError, MissingRequiredClaimError) on failure.
+    Enforces the presence of both 'exp' and 'sub' claims.
     """
     return jwt.decode(
         token,
         settings.SECRET_KEY,
         algorithms=[settings.ALGORITHM],
+        options={"require": ["exp", "sub"]},
     )

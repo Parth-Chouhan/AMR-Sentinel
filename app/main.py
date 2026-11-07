@@ -5,7 +5,7 @@ FastAPI application entry point for AMR Sentinel.
 Configures middleware, routes, exception handlers, and lifecycle events.
 """
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_v1_router
@@ -28,6 +28,21 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Inject standard HTTP security headers into all responses."""
+    response = await call_next(request)
+    if settings.SECURITY_HEADERS_ENABLED:
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-XSS-Protection"] = "0"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+        if settings.APP_ENV.lower() in ("production", "prod"):
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
 
 # Register API v1 routes
 app.include_router(api_v1_router, prefix=settings.API_V1_STR)

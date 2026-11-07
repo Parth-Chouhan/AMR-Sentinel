@@ -33,7 +33,7 @@ class BaselineAssessmentRequest(BaseModel):
 
 class BaselineOverrideRequest(BaseModel):
     """Request payload for authorized epidemiological review override of a REVIEW baseline."""
-    justification: str = Field(..., min_length=10, description="Formal epidemiological justification for review override.")
+    justification: str = Field(..., min_length=10, max_length=2000, description="Formal epidemiological justification for review override.")
     is_research_override: bool = Field(default=True, description="Explicit flag indicating research override mode.")
 
 
@@ -152,6 +152,6 @@ class SurveillanceAlertResponse(BaseModel):
 class AlertStatusUpdateRequest(BaseModel):
     """Request payload to update the lifecycle status of an alert."""
     status: AlertStatus
-    investigation_notes: Optional[str] = Field(default=None, description="Notes documenting epidemiological investigation.")
-    dismissal_reason: Optional[str] = Field(default=None, description="Mandatory rationale if status is DISMISSED.")
+    investigation_notes: Optional[str] = Field(default=None, max_length=2000, description="Notes documenting epidemiological investigation.")
+    dismissal_reason: Optional[str] = Field(default=None, max_length=1000, description="Mandatory rationale if status is DISMISSED.")
 

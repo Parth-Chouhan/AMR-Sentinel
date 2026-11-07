@@ -70,6 +70,8 @@ async def list_detection_runs(
     laboratory_id: uuid.UUID = Query(...),
     organism_id: Optional[uuid.UUID] = Query(default=None),
     antibiotic_id: Optional[uuid.UUID] = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> List[DetectionRun]:
@@ -91,7 +93,7 @@ async def list_detection_runs(
     if antibiotic_id:
         stmt = stmt.where(DetectionRun.antibiotic_id == antibiotic_id)
 
-    stmt = stmt.order_by(DetectionRun.executed_at.desc())
+    stmt = stmt.order_by(DetectionRun.executed_at.desc()).offset(offset).limit(limit)
     result = await db.execute(stmt)
     return result.scalars().all()
 

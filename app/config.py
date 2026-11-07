@@ -6,6 +6,7 @@ Reads environment variables from system environment or .env file.
 """
 
 from typing import List, Optional
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -45,8 +46,22 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
+    # Security & Protection Headers
+    SECURITY_HEADERS_ENABLED: bool = True
+
     # CORS Allowed Origins
     CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+    @model_validator(mode="after")
+    def validate_production_security(self) -> "Settings":
+        """Strictly prohibit insecure development secrets in production."""
+        if self.APP_ENV.lower() in ("production", "prod"):
+            if "dev-insecure" in self.SECRET_KEY or len(self.SECRET_KEY) < 32:
+                raise ValueError(
+                    "Insecure SECRET_KEY configured for production environment! "
+                    "SECRET_KEY must be a secret, cryptographically random string of at least 32 characters."
+                )
+        return self
 
     @property
     def is_sqlite(self) -> bool:

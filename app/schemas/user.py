@@ -23,7 +23,7 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     organization_id: uuid.UUID
-    password: str = Field(..., min_length=8, max_length=128)
+    password: str = Field(..., min_length=8, max_length=72, description="User password (8-72 characters conforming to bcrypt limits)")
 
 
 class UserResponse(UserBase):

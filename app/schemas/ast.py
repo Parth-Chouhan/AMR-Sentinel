@@ -15,24 +15,24 @@ from app.schemas.reference import AntibioticResponse, OrganismResponse
 
 class ASTObservationInput(BaseModel):
     """Input payload for a single AST observation record."""
-    laboratory_code: Optional[str] = None
+    laboratory_code: Optional[str] = Field(default=None, max_length=50)
     laboratory_id: Optional[uuid.UUID] = None
     isolate_id: Optional[str] = Field(default=None, max_length=100)
     organism: str = Field(..., min_length=2, max_length=255)
     antibiotic: str = Field(..., min_length=1, max_length=100)
-    collection_date: str = Field(..., description="Date string: YYYY-MM-DD, YYYY-MM, or YYYY")
-    collection_date_precision: Optional[str] = Field(default=None, description="DAY, YEAR_MONTH, or YEAR")
-    test_date: Optional[str] = None
+    collection_date: str = Field(..., max_length=50, description="Date string: YYYY-MM-DD, YYYY-MM, or YYYY")
+    collection_date_precision: Optional[str] = Field(default=None, max_length=20, description="DAY, YEAR_MONTH, or YEAR")
+    test_date: Optional[str] = Field(default=None, max_length=50)
     measurement_sign: Optional[str] = Field(default=None, max_length=5)
     mic_value_mg_l: Optional[float] = Field(default=None, description="MIC in mg/L (broth/agar dilution only)")
     disk_zone_diameter_mm: Optional[float] = Field(default=None, description="Zone diameter in mm (disk diffusion only)")
-    raw_phenotype: str = Field(..., description="SUSCEPTIBLE, INTERMEDIATE, RESISTANT, or NOT_DEFINED")
-    testing_method: Optional[str] = None
-    testing_standard: Optional[str] = None
-    standard_version: Optional[str] = None
-    vendor: Optional[str] = None
-    source_record_id: Optional[str] = None
-    source_dataset: Optional[str] = "BATCH_UPLOAD"
+    raw_phenotype: str = Field(..., max_length=50, description="SUSCEPTIBLE, INTERMEDIATE, RESISTANT, or NOT_DEFINED")
+    testing_method: Optional[str] = Field(default=None, max_length=100)
+    testing_standard: Optional[str] = Field(default=None, max_length=100)
+    standard_version: Optional[str] = Field(default=None, max_length=50)
+    vendor: Optional[str] = Field(default=None, max_length=100)
+    source_record_id: Optional[str] = Field(default=None, max_length=100)
+    source_dataset: Optional[str] = Field(default="BATCH_UPLOAD", max_length=100)
 
 
 class RowValidationFeedback(BaseModel):
@@ -81,7 +81,7 @@ class ASTObservationResponse(BaseModel):
 class ASTBatchUploadRequest(BaseModel):
     """Batch ingestion request containing multiple AST observations."""
     laboratory_id: Optional[uuid.UUID] = None
-    observations: List[ASTObservationInput]
+    observations: List[ASTObservationInput] = Field(..., max_length=5000)
 
 
 class ASTIngestionJobResponse(BaseModel):
