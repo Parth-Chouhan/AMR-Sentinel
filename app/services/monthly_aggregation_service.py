@@ -110,21 +110,11 @@ class MonthlyAggregationService:
             else:
                 grouped[key]["excluded"] += 1
 
-        # Calculate month indices and upsert aggregates
-        persisted_aggregates: List[MonthlyASTAggregate] = []
+        # Determine dialect for atomic dialect-level upsert
+        dialect_name = db.bind.dialect.name if db.bind else "sqlite"
 
-        # Find existing aggregates to update or replace
+        # Calculate month indices and atomically upsert aggregates
         for (org_id, abx_id, ym), counts in grouped.items():
-            # Check if record already exists
-            exist_stmt = select(MonthlyASTAggregate).where(
-                MonthlyASTAggregate.laboratory_id == laboratory_id,
-                MonthlyASTAggregate.organism_id == org_id,
-                MonthlyASTAggregate.antibiotic_id == abx_id,
-                MonthlyASTAggregate.year_month == ym,
-            )
-            exist_res = await db.execute(exist_stmt)
-            agg = exist_res.scalar_one_or_none()
-
             n_tested = counts["tested"]
             n_res = counts["resistant"]
             n_inter = counts["intermediate"]
@@ -141,19 +131,10 @@ class MonthlyAggregationService:
             y, m = map(int, ym.split("-"))
             month_index = y * 12 + m
 
-            if agg:
-                agg.n_tested = n_tested
-                agg.n_resistant = n_res
-                agg.n_intermediate = n_inter
-                agg.n_susceptible = n_susc
-                agg.n_not_defined = n_not_def
-                agg.n_excluded = n_excl
-                agg.raw_resistance_proportion = round(prop, 5)
-                agg.is_sparse_month = is_sparse
-                agg.is_missing_month = is_missing
-                agg.month_index = month_index
-            else:
-                agg = MonthlyASTAggregate(
+            if dialect_name == "postgresql":
+                from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+                insert_stmt = pg_insert(MonthlyASTAggregate).values(
                     id=uuid.uuid4(),
                     laboratory_id=laboratory_id,
                     organism_id=org_id,
@@ -170,14 +151,72 @@ class MonthlyAggregationService:
                     is_sparse_month=is_sparse,
                     is_missing_month=is_missing,
                 )
-                db.add(agg)
+                upsert_stmt = insert_stmt.on_conflict_do_update(
+                    constraint="uq_lab_bug_drug_month",
+                    set_={
+                        "n_tested": insert_stmt.excluded.n_tested,
+                        "n_resistant": insert_stmt.excluded.n_resistant,
+                        "n_intermediate": insert_stmt.excluded.n_intermediate,
+                        "n_susceptible": insert_stmt.excluded.n_susceptible,
+                        "n_not_defined": insert_stmt.excluded.n_not_defined,
+                        "n_excluded": insert_stmt.excluded.n_excluded,
+                        "raw_resistance_proportion": insert_stmt.excluded.raw_resistance_proportion,
+                        "is_sparse_month": insert_stmt.excluded.is_sparse_month,
+                        "is_missing_month": insert_stmt.excluded.is_missing_month,
+                        "month_index": insert_stmt.excluded.month_index,
+                    },
+                )
+                await db.execute(upsert_stmt)
+            else:
+                from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-            persisted_aggregates.append(agg)
+                insert_stmt = sqlite_insert(MonthlyASTAggregate).values(
+                    id=uuid.uuid4(),
+                    laboratory_id=laboratory_id,
+                    organism_id=org_id,
+                    antibiotic_id=abx_id,
+                    year_month=ym,
+                    month_index=month_index,
+                    n_tested=n_tested,
+                    n_resistant=n_res,
+                    n_intermediate=n_inter,
+                    n_susceptible=n_susc,
+                    n_not_defined=n_not_def,
+                    n_excluded=n_excl,
+                    raw_resistance_proportion=round(prop, 5),
+                    is_sparse_month=is_sparse,
+                    is_missing_month=is_missing,
+                )
+                upsert_stmt = insert_stmt.on_conflict_do_update(
+                    index_elements=["laboratory_id", "organism_id", "antibiotic_id", "year_month"],
+                    set_={
+                        "n_tested": insert_stmt.excluded.n_tested,
+                        "n_resistant": insert_stmt.excluded.n_resistant,
+                        "n_intermediate": insert_stmt.excluded.n_intermediate,
+                        "n_susceptible": insert_stmt.excluded.n_susceptible,
+                        "n_not_defined": insert_stmt.excluded.n_not_defined,
+                        "n_excluded": insert_stmt.excluded.n_excluded,
+                        "raw_resistance_proportion": insert_stmt.excluded.raw_resistance_proportion,
+                        "is_sparse_month": insert_stmt.excluded.is_sparse_month,
+                        "is_missing_month": insert_stmt.excluded.is_missing_month,
+                        "month_index": insert_stmt.excluded.month_index,
+                    },
+                )
+                await db.execute(upsert_stmt)
 
         await db.commit()
-        for agg in persisted_aggregates:
-            await db.refresh(agg)
 
-        # Sort by year_month ascending
-        persisted_aggregates.sort(key=lambda a: a.year_month)
-        return persisted_aggregates
+        # Query all persisted aggregates for this laboratory and filters
+        query_stmt = select(MonthlyASTAggregate).where(MonthlyASTAggregate.laboratory_id == laboratory_id)
+        if organism_id:
+            query_stmt = query_stmt.where(MonthlyASTAggregate.organism_id == organism_id)
+        if antibiotic_id:
+            query_stmt = query_stmt.where(MonthlyASTAggregate.antibiotic_id == antibiotic_id)
+        if start_year_month:
+            query_stmt = query_stmt.where(MonthlyASTAggregate.year_month >= start_year_month)
+        if end_year_month:
+            query_stmt = query_stmt.where(MonthlyASTAggregate.year_month <= end_year_month)
+
+        query_stmt = query_stmt.order_by(MonthlyASTAggregate.year_month.asc())
+        query_res = await db.execute(query_stmt)
+        return list(query_res.scalars().all())

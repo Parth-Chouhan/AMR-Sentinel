@@ -118,6 +118,7 @@ async def update_alert_status(
             selectinload(SurveillanceAlert.antibiotic),
         )
         .where(SurveillanceAlert.id == alert_id)
+        .with_for_update()
     )
     result = await db.execute(stmt)
     alert = result.scalar_one_or_none()
@@ -130,10 +131,47 @@ async def update_alert_status(
 
     await verify_laboratory_access(alert.laboratory_id, current_user, db)
 
+    current_status = alert.alert_status
     target_status = payload.status.value
     now = datetime.now(timezone.utc)
 
-    # Dismissal requires explicit rationale
+    # Valid lifecycle status state machine transitions
+    ALLOWED_TRANSITIONS = {
+        AlertStatus.NEW.value: {
+            AlertStatus.ACKNOWLEDGED.value,
+            AlertStatus.UNDER_INVESTIGATION.value,
+            AlertStatus.RESOLVED.value,
+            AlertStatus.DISMISSED.value,
+        },
+        AlertStatus.ACKNOWLEDGED.value: {
+            AlertStatus.UNDER_INVESTIGATION.value,
+            AlertStatus.RESOLVED.value,
+            AlertStatus.DISMISSED.value,
+        },
+        AlertStatus.UNDER_INVESTIGATION.value: {
+            AlertStatus.ACKNOWLEDGED.value,
+            AlertStatus.RESOLVED.value,
+            AlertStatus.DISMISSED.value,
+        },
+        AlertStatus.RESOLVED.value: {
+            AlertStatus.UNDER_INVESTIGATION.value,  # Reopen for investigation
+            AlertStatus.ACKNOWLEDGED.value,
+        },
+        AlertStatus.DISMISSED.value: {
+            AlertStatus.UNDER_INVESTIGATION.value,  # Reopen for investigation
+            AlertStatus.ACKNOWLEDGED.value,
+        },
+    }
+
+    if target_status != current_status:
+        allowed = ALLOWED_TRANSITIONS.get(current_status, set())
+        if target_status not in allowed:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid alert lifecycle status transition from '{current_status}' to '{target_status}'.",
+            )
+
+    # Dismissal requires explicit non-empty rationale
     if target_status == AlertStatus.DISMISSED.value:
         if not payload.dismissal_reason or not payload.dismissal_reason.strip():
             raise HTTPException(
@@ -145,10 +183,12 @@ async def update_alert_status(
     if payload.investigation_notes:
         alert.investigation_notes = payload.investigation_notes.strip()
 
+    # Preserve and record audit timestamps and actors
     if target_status == AlertStatus.ACKNOWLEDGED.value:
-        alert.acknowledged_by_user_id = current_user.id
-        alert.acknowledged_at = now
-    elif target_status == AlertStatus.RESOLVED.value:
+        if not alert.acknowledged_by_user_id:
+            alert.acknowledged_by_user_id = current_user.id
+            alert.acknowledged_at = now
+    elif target_status in (AlertStatus.RESOLVED.value, AlertStatus.DISMISSED.value):
         alert.resolved_by_user_id = current_user.id
         alert.resolved_at = now
 

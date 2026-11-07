@@ -21,7 +21,7 @@ existing_url = config.get_main_option("sqlalchemy.url")
 target_url = (
     cmd_x.get("db_url")
     or os.environ.get("ALEMBIC_DATABASE_URL")
-    or (existing_url if existing_url and not existing_url.startswith("%") else None)
+    or (existing_url if existing_url and not existing_url.startswith("%") and "driver://" not in existing_url else None)
     or settings.DATABASE_SYNC_URL
 )
 config.set_main_option("sqlalchemy.url", target_url)

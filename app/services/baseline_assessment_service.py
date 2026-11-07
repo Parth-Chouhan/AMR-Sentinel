@@ -52,10 +52,12 @@ class BaselineAssessmentService:
         antibiotic_id: uuid.UUID,
         calibration_start_month: Optional[str] = None,
         config: Optional[BaselineIntegrityConfig] = None,
+        force_reassess: bool = False,
     ) -> BaselineAssessment:
         """
         Evaluate historical 12-month calibration aggregates using BaselineIntegrityEngine.
         Persists outcome (ACCEPTED, REVIEW, REJECTED) and supporting statistical test details.
+        Supports idempotency to preserve existing review overrides and prevent redundant runs.
         """
         if config is None:
             # Frozen research configuration matching Milestone 5.1/6
@@ -95,6 +97,29 @@ class BaselineAssessmentService:
         # Generate the 12 expected calendar months
         window_months = generate_month_sequence(start_month, config.calibration_months)
         end_month = window_months[-1]
+
+        # Idempotency check: if not forcing reassessment, return existing assessment if present
+        if not force_reassess:
+            exist_stmt = (
+                select(BaselineAssessment)
+                .options(
+                    selectinload(BaselineAssessment.laboratory),
+                    selectinload(BaselineAssessment.organism),
+                    selectinload(BaselineAssessment.antibiotic),
+                )
+                .where(
+                    BaselineAssessment.laboratory_id == laboratory_id,
+                    BaselineAssessment.organism_id == organism_id,
+                    BaselineAssessment.antibiotic_id == antibiotic_id,
+                    BaselineAssessment.calibration_start_month == start_month,
+                    BaselineAssessment.calibration_end_month == end_month,
+                )
+                .order_by(BaselineAssessment.created_at.desc())
+            )
+            exist_res = await db.execute(exist_stmt)
+            existing_assessment = exist_res.scalars().first()
+            if existing_assessment:
+                return existing_assessment
 
         # Map existing aggregates by year_month
         agg_map = {a.year_month: a for a in aggregates}

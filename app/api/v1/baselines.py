@@ -49,6 +49,7 @@ async def assess_baseline(
         organism_id=payload.organism_id,
         antibiotic_id=payload.antibiotic_id,
         calibration_start_month=payload.calibration_start_month,
+        force_reassess=payload.force_reassess,
     )
     return assessment
 

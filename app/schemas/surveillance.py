@@ -25,6 +25,10 @@ class BaselineAssessmentRequest(BaseModel):
         pattern=r"^\d{4}-\d{2}$",
         description="Optional start month YYYY-MM for 12-month calibration window.",
     )
+    force_reassess: bool = Field(
+        default=False,
+        description="Force re-computation of baseline assessment even if existing assessment is present.",
+    )
 
 
 class BaselineOverrideRequest(BaseModel):

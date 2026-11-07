@@ -58,6 +58,7 @@ class BaselineAssessment(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     __table_args__ = (
         Index("idx_baselines_lab_target", "laboratory_id", "organism_id", "antibiotic_id", "created_at"),
         Index("idx_baselines_status", "integrity_status"),
+        Index("idx_baselines_calib_window", "laboratory_id", "organism_id", "antibiotic_id", "calibration_start_month", "calibration_end_month"),
     )
 
     laboratory_id: Mapped[uuid.UUID] = mapped_column(
@@ -175,6 +176,7 @@ class DetectionRun(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     monitoring_start_month: Mapped[str] = mapped_column(String(7), nullable=False)  # YYYY-MM
     monitoring_end_month: Mapped[str] = mapped_column(String(7), nullable=False)    # YYYY-MM
+    execution_key: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     detector_name: Mapped[str] = mapped_column(String(50), nullable=False, default="BinomialLikelihoodRatioCUSUM")
     delta_parameter: Mapped[float] = mapped_column(Float, nullable=False, default=0.10)
     h_threshold_parameter: Mapped[float] = mapped_column(Float, nullable=False, default=8.0)
@@ -214,6 +216,7 @@ class SurveillanceAlert(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     __table_args__ = (
         Index("idx_alerts_lab_status", "laboratory_id", "alert_status"),
         Index("idx_alerts_month", "alert_month"),
+        Index("idx_alerts_stream_month", "laboratory_id", "organism_id", "antibiotic_id", "alert_month"),
     )
 
     detection_run_id: Mapped[uuid.UUID] = mapped_column(

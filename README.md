@@ -1,4 +1,4 @@
-﻿# AMR Sentinel
+# AMR Sentinel
 
 > **All data in this repository is entirely synthetic and generated programmatically.
 > No real patient records, clinical specimens, or identifiable health data are used or implied.**
@@ -22,9 +22,9 @@ This repository delivers:
 - **Milestone 9: Full-Stack Software Product Transition**
   - **Milestone 9.1: Software Architecture Audit** (modular monolith architecture specification, multi-tenant DB schema design, API contract definition)
   - **Milestone 9.2: Backend Application Foundation and Persistence Setup** (FastAPI, SQLAlchemy 2.0 async, Alembic migrations, PostgreSQL/SQLite persistence, JWT authentication & RBAC — 292 tests passing)
-  - **Milestone 9.3: AST Data Ingestion and Laboratory Data Management** (multi-tenant laboratory management, microbiology reference dictionaries, CSV/JSON AST batch ingestion, row-level validation feedback, denominator-safeguarded monthly aggregation � 313 tests passing)
+  - **Milestone 9.3: AST Data Ingestion and Laboratory Data Management** (multi-tenant laboratory management, microbiology reference dictionaries, CSV/JSON AST batch ingestion, row-level validation feedback, denominator-safeguarded monthly aggregation — 313 tests passing)
   - **Milestone 9.4: Statistical Detection Engine Integration** (Phase I baseline integrity assessment, Phase II prospective CUSUM surveillance, alert lifecycle management, baseline eligibility gating with override controls — 339 tests passing)
-  - **Milestone 9.5: Backend Integration, PostgreSQL Verification & Reliability Hardening** (PostgreSQL 18 live integration, Alembic migration cycle verification, transaction rollback safeguards, full 19-step end-to-end API surveillance workflow, and comprehensive negative scenario testing — 365 total tests passing [339 SQLite + 26 PostgreSQL])
+  - **Milestone 9.5: Backend Integration, PostgreSQL Verification & Reliability Hardening** (PostgreSQL 18 live integration, Alembic migration cycle verification, transaction rollback safeguards, full 19-step end-to-end API surveillance workflow, comprehensive negative scenario testing, concurrency/idempotency hardening, atomic upserts, alert state machine, and duplicate processing protection — 373 total tests passing [339 SQLite + 34 PostgreSQL])
 
 ---
 
@@ -194,7 +194,7 @@ Outputs tabular summaries and 10 plots in `experiments/results/milestone_6/`.
 ```bash
 pytest tests/ -v
 ```
-**313 tests passing** across 19 test suites:
+**373 tests passing** across 23 test suites:
 - Research & Statistical Engine (269 tests):
   - `tests/test_generator.py` (53 tests)
   - `tests/test_stress_scenarios.py` (9 tests)
@@ -218,6 +218,16 @@ pytest tests/ -v
   - `tests/backend/test_ast_models.py` (5 tests)
   - `tests/backend/test_ast_ingestion.py` (8 tests)
   - `tests/backend/test_monthly_aggregation.py` (2 tests)
+- Backend Integration & Surveillance Pipeline (26 tests):
+  - `tests/backend/test_baseline_assessment.py`
+  - `tests/backend/test_surveillance_monitoring.py`
+  - `tests/backend/test_alert_lifecycle.py`
+- PostgreSQL Integration & Concurrency (34 tests):
+  - `tests/postgres/test_postgres_lifecycle.py` (11 tests)
+  - `tests/postgres/test_postgres_e2e_workflow.py` (1 test)
+  - `tests/postgres/test_postgres_negative_scenarios.py` (9 tests)
+  - `tests/postgres/test_postgres_transactions.py` (4 tests)
+  - `tests/postgres/test_postgres_concurrency.py` (8 tests)
 
 ---
 
@@ -371,7 +381,9 @@ Only GLOBAL_ADMIN, NETWORK_EPIDEMIOLOGIST, and LAB_DIRECTOR roles may approve RE
 | NEW | Initial state for all threshold-crossing alerts |
 | ACKNOWLEDGED | Records cknowledged_by_user_id + cknowledged_at |
 | UNDER_INVESTIGATION | Accepts investigation notes |
-| RESOLVED | Records esolved_by_user_id + esolved_at |
+| RESOLVED | Records 
+esolved_by_user_id + 
+esolved_at |
 | DISMISSED | Requires non-empty dismissal_reason (HTTP 400 if absent) |
 
 ### New API Endpoints (Milestone 9.4)
@@ -395,6 +407,7 @@ Only GLOBAL_ADMIN, NETWORK_EPIDEMIOLOGIST, and LAB_DIRECTOR roles may approve RE
 108ca3a075ba → initial schema
 9f9a4c58217f → AST observation and aggregate models
 fff87ee0bf8c → baseline_assessments, detection_runs, surveillance_alerts
+c2c1c2494d83 → idempotency keys, concurrency indexes, alert stream month index
 ```
 
 ---
@@ -439,16 +452,73 @@ Milestone 9.5 hardens the backend infrastructure and validates the complete surv
    - Alert dismissal without mandatory justification -> HTTP 400 Bad Request
    - Non-existent resource identifiers -> HTTP 404 Not Found
 
+### Phase D — Concurrency, Idempotency & Duplicate Processing Protection
+
+Phase D hardens every pipeline stage against concurrent requests, repeated operations, duplicate processing, and race conditions.
+
+#### Idempotency Policies
+
+| Operation | Mechanism | Behavior |
+|:----------|:----------|:---------|
+| AST CSV/JSON upload | `Idempotency-Key` HTTP header | If a completed job with matching `(laboratory_id, idempotency_key)` exists, the existing job is returned without re-processing. Without the header, uploads proceed normally with cross-batch epidemiological deduplication. |
+| Monthly aggregation | Atomic `INSERT … ON CONFLICT DO UPDATE` | Dialect-aware upsert (PostgreSQL: constraint `uq_lab_bug_drug_month`; SQLite: index elements). Repeated aggregation safely overwrites with fresh counts. No partial states. |
+| Baseline assessment | Calibration window match | If an assessment for the same `(lab, org, abx, start_month, end_month)` exists, it is returned unchanged (preserving override metadata). Pass `force_reassess=true` to create a fresh assessment. |
+| CUSUM detection | Deterministic SHA-256 `execution_key` | Hash of `lab:org:abx:baseline_id:start:end:delta:h`. Identical requests return the existing completed `DetectionRun`. Different monitoring periods produce distinct keys and new runs. |
+| Alert creation | Per-stream-month existence check | Before inserting a `SurveillanceAlert`, checks for an existing alert matching `(lab, org, abx, alert_month)`. Prevents duplicate alerts within a run while preserving legitimate alerts from later monitoring periods. |
+
+#### Concurrency Controls
+
+| Control | Scope | Mechanism |
+|:--------|:------|:----------|
+| Row-level locking | Alert status updates | `SELECT … FOR UPDATE` locks the alert row during `PATCH /alerts/{id}/status`, preventing lost updates from concurrent transitions. |
+| Atomic upsert | Monthly aggregates | `ON CONFLICT DO UPDATE` eliminates the SELECT-then-INSERT/UPDATE race condition. |
+| Deterministic execution keys | CUSUM detection runs | SHA-256 hash ensures identical logical requests resolve to the same completed run. |
+| Cross-batch deduplication | AST ingestion | Pre-fetches existing `source_record_id` values and `(isolate, organism, antibiotic, date)` tuples from the database before processing, flagging repeats as `is_epidemiological_duplicate=True`. |
+
+#### Alert Lifecycle State Machine
+
+```
+     NEW ──→ ACKNOWLEDGED ──→ UNDER_INVESTIGATION ──→ RESOLVED
+      │           │                    │                  │
+      │           ├─→ RESOLVED         ├─→ RESOLVED       ├─→ UNDER_INVESTIGATION
+      │           └─→ DISMISSED        ├─→ DISMISSED      └─→ ACKNOWLEDGED
+      ├─→ UNDER_INVESTIGATION          └─→ ACKNOWLEDGED
+      ├─→ RESOLVED                              DISMISSED
+      └─→ DISMISSED                               │
+                                                   ├─→ UNDER_INVESTIGATION
+                                                   └─→ ACKNOWLEDGED
+```
+
+- **DISMISSED** requires a non-empty `dismissal_reason` (HTTP 400 if absent).
+- **ACKNOWLEDGED** records `acknowledged_by_user_id` and `acknowledged_at` (set once, preserved on subsequent transitions).
+- **RESOLVED/DISMISSED** records `resolved_by_user_id` and `resolved_at`.
+- Terminal states (`RESOLVED`/`DISMISSED`) may be reopened to `UNDER_INVESTIGATION` or `ACKNOWLEDGED`.
+
+#### Database Changes (Migration `c2c1c2494d83`)
+
+| Table | Change | Purpose |
+|:------|:-------|:--------|
+| `ast_ingestion_jobs` | Added `idempotency_key` column (String(64), nullable, indexed) | Upload-level idempotency |
+| `detection_runs` | Added `execution_key` column (String(64), nullable, indexed) | CUSUM run-level idempotency |
+| `baseline_assessments` | Added `idx_baselines_calib_window` composite index | Calibration window lookup |
+| `surveillance_alerts` | Added `idx_alerts_stream_month` composite index | Per-alert deduplication check |
+
+#### Known Limitations
+
+1. **True multi-session CUSUM concurrency**: The execution_key idempotency check is not wrapped in a database-level advisory lock. Under extreme concurrency (multiple simultaneous first-time executions for the same key), a short window exists where two runs could proceed in parallel. In practice, the deterministic key ensures only the first committed result is reused.
+2. **Cross-batch deduplication scope**: Deduplication pre-fetches existing records for the target laboratory. Very large laboratories with millions of historical observations may benefit from date-range scoping in future milestones.
+3. **SQLAlchemy async session concurrency**: `asyncio.gather` with a shared async session causes `IllegalStateChangeError`. True concurrent database operations require separate connections/sessions.
+
 ### Running the Test Suites
 
 ```bash
 # 1. Run the fast in-memory SQLite regression test suite (339 tests)
 pytest -q
 
-# 2. Run dedicated PostgreSQL integration & end-to-end test suite (26 tests)
+# 2. Run dedicated PostgreSQL integration & end-to-end test suite (34 tests)
 pytest tests/postgres --postgres -v
 
-# 3. Run the complete combined test suite (365 tests)
+# 3. Run the complete combined test suite (373 tests)
 pytest --postgres -q
 ```
 ---

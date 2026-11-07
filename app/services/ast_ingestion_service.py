@@ -292,10 +292,12 @@ class ASTIngestionService:
         source_filename: str = "batch_upload",
         source_format: str = "CSV",
         user_id: Optional[uuid.UUID] = None,
+        idempotency_key: Optional[str] = None,
     ) -> ASTIngestionJob:
         """
         Validate, resolve references, deduplicate, and persist AST records.
         Records row-level feedback for all accepted and rejected rows.
+        Supports batch idempotency and cross-batch epidemiological deduplication.
         """
         job = ASTIngestionJob(
             id=uuid.uuid4(),
@@ -304,6 +306,7 @@ class ASTIngestionService:
             status=IngestionJobStatus.PROCESSING.value,
             source_filename=source_filename,
             source_format=source_format,
+            idempotency_key=idempotency_key,
             total_rows=len(rows),
             accepted_rows=0,
             rejected_rows=0,
@@ -321,9 +324,43 @@ class ASTIngestionService:
         method_cache: Dict[str, TestingMethod] = {}
         std_cache: Dict[str, TestingStandard] = {}
 
-        # Tracking for deduplication within the batch
+        # In-memory batch duplicate tracking
         batch_source_record_ids: Set[str] = set()
         batch_isolate_test_keys: Set[Tuple[str, uuid.UUID, uuid.UUID, date]] = set()
+
+        # Cross-batch database duplicate tracking for this laboratory
+        incoming_src_ids = [
+            str(r.get("source_record_id")).strip()
+            for r in rows
+            if r.get("source_record_id") and str(r.get("source_record_id")).strip()
+        ]
+        existing_db_source_ids: Set[str] = set()
+        if incoming_src_ids:
+            src_stmt = select(ASTObservation.source_record_id).where(
+                ASTObservation.laboratory_id == laboratory.id,
+                ASTObservation.source_record_id.in_(incoming_src_ids),
+            )
+            src_res = await db.execute(src_stmt)
+            existing_db_source_ids = set(src_res.scalars().all())
+
+        incoming_iso_ids = [
+            str(r.get("isolate_id") or r.get("isolate_identifier")).strip()
+            for r in rows
+            if (r.get("isolate_id") or r.get("isolate_identifier"))
+        ]
+        existing_db_test_keys: Set[Tuple[str, uuid.UUID, uuid.UUID, date]] = set()
+        if incoming_iso_ids:
+            iso_stmt = select(
+                ASTObservation.isolate_identifier,
+                ASTObservation.organism_id,
+                ASTObservation.antibiotic_id,
+                ASTObservation.collection_date,
+            ).where(
+                ASTObservation.laboratory_id == laboratory.id,
+                ASTObservation.isolate_identifier.in_(incoming_iso_ids),
+            )
+            iso_res = await db.execute(iso_stmt)
+            existing_db_test_keys = {(r[0], r[1], r[2], r[3]) for r in iso_res.all()}
 
         for idx, row in enumerate(rows, start=1):
             isolate_id = row.get("isolate_id") or row.get("isolate_identifier")
@@ -470,11 +507,11 @@ class ASTIngestionService:
                 std_cache,
             )
 
-            # 6. Deduplication checks
+            # 6. Deduplication checks (both within current batch and across prior DB observations)
             is_dup = False
             # Deduplication key 1: source_record_id
             if source_record_id:
-                if source_record_id in batch_source_record_ids:
+                if source_record_id in batch_source_record_ids or source_record_id in existing_db_source_ids:
                     is_dup = True
                 else:
                     batch_source_record_ids.add(source_record_id)
@@ -482,7 +519,7 @@ class ASTIngestionService:
             # Deduplication key 2: (isolate_id, org.id, abx.id, coll_date)
             if isolate_id and coll_date:
                 key2 = (isolate_id, org.id, abx.id, coll_date)
-                if key2 in batch_isolate_test_keys:
+                if key2 in batch_isolate_test_keys or key2 in existing_db_test_keys:
                     is_dup = True
                 else:
                     batch_isolate_test_keys.add(key2)

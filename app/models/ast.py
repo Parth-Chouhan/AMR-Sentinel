@@ -81,6 +81,7 @@ class ASTIngestionJob(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     source_filename: Mapped[str] = mapped_column(String(255), nullable=False)
     source_format: Mapped[str] = mapped_column(String(20), nullable=False, default="CSV")
+    idempotency_key: Mapped[Optional[str]] = mapped_column(String(64), nullable=True, index=True)
     total_rows: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     accepted_rows: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     rejected_rows: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

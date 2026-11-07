@@ -8,7 +8,7 @@ and monthly surveillance aggregation endpoints.
 import json
 from typing import List, Optional
 import uuid
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -40,12 +40,14 @@ router = APIRouter()
 )
 async def ingest_ast_batch(
     payload: ASTBatchUploadRequest,
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> ASTIngestionJob:
     """
     Ingest a batch of AST observation records via JSON payload.
     Provides row-level validation feedback for accepted and rejected rows.
+    Supports idempotent processing via the Idempotency-Key request header.
     """
     if not payload.laboratory_id:
         raise HTTPException(
@@ -54,6 +56,18 @@ async def ingest_ast_batch(
         )
 
     lab = await verify_laboratory_access(payload.laboratory_id, current_user, db)
+
+    if idempotency_key:
+        exist_stmt = select(ASTIngestionJob).where(
+            ASTIngestionJob.laboratory_id == lab.id,
+            ASTIngestionJob.idempotency_key == idempotency_key,
+            ASTIngestionJob.status == "COMPLETED",
+        )
+        res = await db.execute(exist_stmt)
+        existing_job = res.scalar_one_or_none()
+        if existing_job:
+            return existing_job
+
     rows = [obs.model_dump() for obs in payload.observations]
 
     job = await ASTIngestionService.process_batch(
@@ -63,6 +77,7 @@ async def ingest_ast_batch(
         source_filename="json_batch_payload",
         source_format="JSON",
         user_id=current_user.id,
+        idempotency_key=idempotency_key,
     )
     return job
 
@@ -76,14 +91,28 @@ async def ingest_ast_batch(
 async def upload_ast_file(
     file: UploadFile = File(...),
     laboratory_id: uuid.UUID = Form(...),
+    idempotency_key: Optional[str] = Header(None, alias="Idempotency-Key"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> ASTIngestionJob:
     """
     Upload a CSV or JSON file containing AST observations.
     Validates formatting, ranges, phenotypes, and records row-level feedback.
+    Supports idempotent processing via the Idempotency-Key request header.
     """
     lab = await verify_laboratory_access(laboratory_id, current_user, db)
+
+    # Idempotency check: if key is provided and a job already completed, return it
+    if idempotency_key:
+        exist_stmt = select(ASTIngestionJob).where(
+            ASTIngestionJob.laboratory_id == lab.id,
+            ASTIngestionJob.idempotency_key == idempotency_key,
+            ASTIngestionJob.status == "COMPLETED",
+        )
+        res = await db.execute(exist_stmt)
+        existing_job = res.scalar_one_or_none()
+        if existing_job:
+            return existing_job
 
     filename = file.filename or "upload.csv"
     content_bytes = await file.read()
@@ -125,6 +154,7 @@ async def upload_ast_file(
         source_filename=filename,
         source_format=source_format,
         user_id=current_user.id,
+        idempotency_key=idempotency_key,
     )
     return job
 

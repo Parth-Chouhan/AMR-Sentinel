@@ -6,6 +6,7 @@ Executes prospective binomial likelihood-ratio CUSUM change detection,
 preserves missing-month semantics, and persists surveillance alarms.
 """
 
+import hashlib
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 import uuid
@@ -112,6 +113,31 @@ class SurveillanceMonitoringService:
         actual_mon_start = prospective_aggs[0].year_month
         actual_mon_end = prospective_aggs[-1].year_month
 
+        # Compute deterministic logical execution key for idempotency
+        key_raw = f"{baseline.laboratory_id}:{baseline.organism_id}:{baseline.antibiotic_id}:{baseline.id}:{actual_mon_start}:{actual_mon_end}:{delta:.4f}:{h:.4f}"
+        execution_key = hashlib.sha256(key_raw.encode("utf-8")).hexdigest()
+
+        # Idempotent execution check: return existing completed run if identical request
+        existing_run_stmt = (
+            select(DetectionRun)
+            .options(
+                selectinload(DetectionRun.laboratory),
+                selectinload(DetectionRun.organism),
+                selectinload(DetectionRun.antibiotic),
+                selectinload(DetectionRun.baseline_assessment),
+                selectinload(DetectionRun.alerts),
+            )
+            .where(
+                DetectionRun.execution_key == execution_key,
+                DetectionRun.run_status == "COMPLETED",
+            )
+            .order_by(DetectionRun.executed_at.desc())
+        )
+        existing_run_res = await db.execute(existing_run_stmt)
+        existing_run = existing_run_res.scalars().first()
+        if existing_run:
+            return existing_run
+
         # 4. Construct input DataFrame for CUSUMDetector
         # Months 0..11 are calibration dummy indices (or dummy calibration rows)
         # Months 12..12+N are prospective monitoring rows
@@ -197,6 +223,7 @@ class SurveillanceMonitoringService:
             baseline_assessment_id=baseline.id,
             monitoring_start_month=actual_mon_start,
             monitoring_end_month=actual_mon_end,
+            execution_key=execution_key,
             detector_name="BinomialLikelihoodRatioCUSUM",
             delta_parameter=delta,
             h_threshold_parameter=h,
@@ -209,30 +236,42 @@ class SurveillanceMonitoringService:
         db.add(detection_run)
         await db.flush()
 
-        # 9. Persist alerts for rows where alert is True
+        # 9. Persist alerts for rows where alert is True (deduplicating identical signals)
         total_alerts = 0
         for i, row in scored_monitoring.iterrows():
             agg_record = prospective_aggs[i]
             if bool(row.get("alert", False)):
                 total_alerts += 1
-                alert = SurveillanceAlert(
-                    id=uuid.uuid4(),
-                    detection_run_id=detection_run.id,
-                    laboratory_id=baseline.laboratory_id,
-                    organism_id=baseline.organism_id,
-                    antibiotic_id=baseline.antibiotic_id,
-                    alert_month=agg_record.year_month,
-                    month_index=int(row["month"]),
-                    cusum_score=float(row["cusum_score"]),
-                    decision_threshold=h,
-                    observed_n_tested=int(row["n_tested"]),
-                    observed_n_resistant=int(row["n_resistant"]),
-                    observed_proportion=float(row["observed_proportion"]),
-                    baseline_probability=float(row["p0_baseline"]),
-                    delta_parameter=delta,
-                    alert_status=AlertStatus.NEW.value,
+
+                # Check if alert already exists for this stream and month to prevent duplicate alarms
+                exist_alert_stmt = select(SurveillanceAlert).where(
+                    SurveillanceAlert.laboratory_id == baseline.laboratory_id,
+                    SurveillanceAlert.organism_id == baseline.organism_id,
+                    SurveillanceAlert.antibiotic_id == baseline.antibiotic_id,
+                    SurveillanceAlert.alert_month == agg_record.year_month,
                 )
-                db.add(alert)
+                exist_alert_res = await db.execute(exist_alert_stmt)
+                existing_alert = exist_alert_res.scalars().first()
+
+                if not existing_alert:
+                    alert = SurveillanceAlert(
+                        id=uuid.uuid4(),
+                        detection_run_id=detection_run.id,
+                        laboratory_id=baseline.laboratory_id,
+                        organism_id=baseline.organism_id,
+                        antibiotic_id=baseline.antibiotic_id,
+                        alert_month=agg_record.year_month,
+                        month_index=int(row["month"]),
+                        cusum_score=float(row["cusum_score"]),
+                        decision_threshold=h,
+                        observed_n_tested=int(row["n_tested"]),
+                        observed_n_resistant=int(row["n_resistant"]),
+                        observed_proportion=float(row["observed_proportion"]),
+                        baseline_probability=float(row["p0_baseline"]),
+                        delta_parameter=delta,
+                        alert_status=AlertStatus.NEW.value,
+                    )
+                    db.add(alert)
 
         detection_run.total_alerts_count = total_alerts
         await db.commit()
