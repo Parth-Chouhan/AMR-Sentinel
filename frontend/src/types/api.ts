@@ -67,6 +67,12 @@ export interface TokenPayload {
   iat?: number;
 }
 
+export interface HealthResponse {
+  status: "healthy" | "unhealthy";
+  version: string;
+  database: "connected" | "disconnected";
+}
+
 // ---------------------------------------------------------------------------
 // 2. Laboratories & References
 // ---------------------------------------------------------------------------
