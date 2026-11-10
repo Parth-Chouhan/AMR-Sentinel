@@ -89,39 +89,73 @@ export function useSurveillanceAlerts(laboratoryId: string | null) {
   });
 }
 
+export interface BaselineQueryParams {
+  laboratoryId: string | null;
+  organismId?: string;
+  antibioticId?: string;
+  integrityStatus?: string;
+  limit?: number;
+  offset?: number;
+}
+
 /**
  * Baseline Assessments query — returns evaluated baseline models for the selected facility.
  */
-export function useBaselineAssessments(laboratoryId: string | null) {
+export function useBaselineAssessments(paramsOrLabId: BaselineQueryParams | string | null) {
+  const params: BaselineQueryParams =
+    typeof paramsOrLabId === "string" || paramsOrLabId === null
+      ? { laboratoryId: paramsOrLabId }
+      : paramsOrLabId;
+
   return useQuery<BaselineAssessment[]>({
-    queryKey: ["baselines", laboratoryId],
+    queryKey: ["baselines", params],
     queryFn: async () => {
-      if (!laboratoryId) return [];
+      if (!params.laboratoryId) return [];
       return apiClient.get<BaselineAssessment[]>("/baselines", {
-        laboratory_id: laboratoryId,
-        limit: 50,
+        laboratory_id: params.laboratoryId,
+        organism_id: params.organismId || undefined,
+        antibiotic_id: params.antibioticId || undefined,
+        integrity_status: params.integrityStatus || undefined,
+        limit: params.limit ?? 50,
+        offset: params.offset ?? 0,
       });
     },
-    enabled: Boolean(laboratoryId),
+    enabled: Boolean(params.laboratoryId),
     staleTime: 60 * 1000,
     retry: 1,
   });
 }
 
+export interface DetectionRunQueryParams {
+  laboratoryId: string | null;
+  organismId?: string;
+  antibioticId?: string;
+  limit?: number;
+  offset?: number;
+}
+
 /**
  * Detection Runs query — returns recent CUSUM surveillance detection execution records.
  */
-export function useDetectionRuns(laboratoryId: string | null) {
+export function useDetectionRuns(paramsOrLabId: DetectionRunQueryParams | string | null) {
+  const params: DetectionRunQueryParams =
+    typeof paramsOrLabId === "string" || paramsOrLabId === null
+      ? { laboratoryId: paramsOrLabId }
+      : paramsOrLabId;
+
   return useQuery<DetectionRun[]>({
-    queryKey: ["detection-runs", laboratoryId],
+    queryKey: ["detection-runs", params],
     queryFn: async () => {
-      if (!laboratoryId) return [];
+      if (!params.laboratoryId) return [];
       return apiClient.get<DetectionRun[]>("/detection/runs", {
-        laboratory_id: laboratoryId,
-        limit: 10,
+        laboratory_id: params.laboratoryId,
+        organism_id: params.organismId || undefined,
+        antibiotic_id: params.antibioticId || undefined,
+        limit: params.limit ?? 50,
+        offset: params.offset ?? 0,
       });
     },
-    enabled: Boolean(laboratoryId),
+    enabled: Boolean(params.laboratoryId),
     staleTime: 60 * 1000,
     retry: 1,
   });
