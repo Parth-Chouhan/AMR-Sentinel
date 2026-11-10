@@ -70,21 +70,55 @@ export function useAntibiotics() {
   });
 }
 
+export interface AlertQueryParams {
+  laboratoryId: string | null;
+  alertStatus?: string;
+  organismId?: string;
+  antibioticId?: string;
+  limit?: number;
+  offset?: number;
+}
+
 /**
  * Surveillance Alerts query — returns actionable alerts for the selected facility.
  */
-export function useSurveillanceAlerts(laboratoryId: string | null) {
+export function useSurveillanceAlerts(paramsOrLabId: AlertQueryParams | string | null) {
+  const params: AlertQueryParams =
+    typeof paramsOrLabId === "string" || paramsOrLabId === null
+      ? { laboratoryId: paramsOrLabId }
+      : paramsOrLabId;
+
   return useQuery<SurveillanceAlert[]>({
-    queryKey: ["alerts", laboratoryId],
+    queryKey: ["alerts", params],
     queryFn: async () => {
-      if (!laboratoryId) return [];
+      if (!params.laboratoryId) return [];
       return apiClient.get<SurveillanceAlert[]>("/alerts", {
-        laboratory_id: laboratoryId,
-        limit: 10,
+        laboratory_id: params.laboratoryId,
+        alert_status: params.alertStatus || undefined,
+        organism_id: params.organismId || undefined,
+        antibiotic_id: params.antibioticId || undefined,
+        limit: params.limit ?? 50,
+        offset: params.offset ?? 0,
       });
     },
-    enabled: Boolean(laboratoryId),
+    enabled: Boolean(params.laboratoryId),
     staleTime: 60 * 1000, // 1 minute
+    retry: 1,
+  });
+}
+
+/**
+ * Single Alert query — returns detailed metadata for a specific alert.
+ */
+export function useAlert(alertId: string | null) {
+  return useQuery<SurveillanceAlert>({
+    queryKey: ["alert", alertId],
+    queryFn: async () => {
+      if (!alertId) throw new Error("Alert ID required");
+      return apiClient.get<SurveillanceAlert>(`/alerts/${alertId}`);
+    },
+    enabled: Boolean(alertId),
+    staleTime: 60 * 1000,
     retry: 1,
   });
 }

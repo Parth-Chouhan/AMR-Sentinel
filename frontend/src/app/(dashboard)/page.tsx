@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  Eye,
   Info,
   RefreshCw,
   Server,
@@ -40,7 +41,8 @@ import {
 } from "@/components/ui/table";
 import { BaselineChart } from "@/components/dashboard/baseline-chart";
 import { AlertChart } from "@/components/dashboard/alert-chart";
-import { AlertStatus, BaselineEligibilityStatus } from "@/types/api";
+import { AlertDetailDialog } from "@/components/alerts/alert-detail-dialog";
+import { AlertStatus, BaselineEligibilityStatus, SurveillanceAlert } from "@/types/api";
 
 export default function DashboardOverviewPage() {
   const queryClient = useQueryClient();
@@ -53,6 +55,10 @@ export default function DashboardOverviewPage() {
   // Facility selection
   const laboratories = React.useMemo(() => labsQuery.data || [], [labsQuery.data]);
   const [selectedLabId, setSelectedLabId] = React.useState<string | null>(null);
+
+  // Alert detail dialog state
+  const [inspectAlert, setInspectAlert] = React.useState<SurveillanceAlert | null>(null);
+  const [inspectOpen, setInspectOpen] = React.useState(false);
 
   // Derive effective active lab ID without effect cascades
   const activeLabId = React.useMemo(() => {
@@ -519,6 +525,7 @@ export default function DashboardOverviewPage() {
                     <TableHead className="text-xs text-right">Threshold (h)</TableHead>
                     <TableHead className="text-xs text-right">Observed vs Base</TableHead>
                     <TableHead className="text-xs text-center">Status</TableHead>
+                    <TableHead className="text-xs text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -561,6 +568,20 @@ export default function DashboardOverviewPage() {
                           >
                             {alert.alert_status}
                           </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-[11px]"
+                            onClick={() => {
+                              setInspectAlert(alert);
+                              setInspectOpen(true);
+                            }}
+                          >
+                            <Eye className="h-3 w-3 mr-1" />
+                            Inspect
+                          </Button>
                         </TableCell>
                       </TableRow>
                     );
@@ -666,6 +687,13 @@ export default function DashboardOverviewPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Alert Detail Inspection Modal */}
+      <AlertDetailDialog
+        alert={inspectAlert}
+        open={inspectOpen}
+        onOpenChange={setInspectOpen}
+      />
     </div>
   );
 }

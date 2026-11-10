@@ -1,79 +1,116 @@
-import { Bell, ShieldAlert, CheckCircle, Filter } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
+
+import * as React from "react";
+import { Building2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { useAuth } from "@/providers/auth-provider";
+import { useLaboratories } from "@/lib/api/queries";
+import { AlertList } from "@/components/alerts/alert-list";
+import { AlertDetailDialog } from "@/components/alerts/alert-detail-dialog";
+import { AlertActionDialog } from "@/components/alerts/alert-action-dialog";
+import { SurveillanceAlert } from "@/types/api";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function AlertsPage() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const labsQuery = useLaboratories();
+  const laboratories = React.useMemo(() => labsQuery.data || [], [labsQuery.data]);
+
+  const [selectedLabId, setSelectedLabId] = React.useState<string | null>(null);
+
+  // Modals state
+  const [inspectAlert, setInspectAlert] = React.useState<SurveillanceAlert | null>(null);
+  const [inspectOpen, setInspectOpen] = React.useState(false);
+
+  const [actionAlert, setActionAlert] = React.useState<SurveillanceAlert | null>(null);
+  const [actionOpen, setActionOpen] = React.useState(false);
+
+  // Compute active lab ID
+  const activeLabId = React.useMemo(() => {
+    if (selectedLabId && laboratories.some((l) => l.id === selectedLabId)) {
+      return selectedLabId;
+    }
+    const userAssignedLab = user?.memberships?.[0]?.laboratory_id;
+    const matched = laboratories.find((l) => l.id === userAssignedLab);
+    return matched ? matched.id : laboratories[0]?.id || null;
+  }, [selectedLabId, laboratories, user]);
+
+  const handleInspect = (alert: SurveillanceAlert) => {
+    setInspectAlert(alert);
+    setInspectOpen(true);
+  };
+
+  const handleManage = (alert: SurveillanceAlert) => {
+    setActionAlert(alert);
+    setActionOpen(true);
+  };
+
+  const handleActionSuccess = (updatedAlert: SurveillanceAlert) => {
+    queryClient.invalidateQueries({ queryKey: ["alerts"] });
+    if (inspectAlert && inspectAlert.id === updatedAlert.id) {
+      setInspectAlert(updatedAlert);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Surveillance Alerts
-          </h2>
+      {/* Module Header & Facility Selector */}
+      <div className="flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-center md:justify-between">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
+              Surveillance Alerts & Lifecycle Workflow
+            </h2>
+            <Badge variant="outline" className="font-mono text-xs">
+              Early-Warning Alarms
+            </Badge>
+          </div>
           <p className="text-xs text-muted-foreground">
-            Review resistance anomalies, update investigation status, and track clinical resolution.
+            Manage prospective CUSUM threshold alarms ($S_t \ge h$), document epidemiological investigations, and record auditable clinical resolutions.
           </p>
         </div>
-        <Badge variant="outline" className="font-mono text-xs w-fit">
-          API: /api/v1/alerts/*
-        </Badge>
+
+        {/* Facility Selector */}
+        <div className="flex items-center gap-2">
+          <Building2 className="h-4 w-4 text-muted-foreground" />
+          <select
+            id="facility-selector-alerts"
+            value={activeLabId || ""}
+            onChange={(e) => setSelectedLabId(e.target.value)}
+            className="h-8 rounded-md border border-input bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+          >
+            {laboratories.map((lab) => (
+              <option key={lab.id} value={lab.id}>
+                {lab.name} ({lab.lab_code})
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5 text-primary" />
-              <CardTitle className="text-sm font-semibold">Active Resistance Alerts</CardTitle>
-            </div>
-            <CardDescription className="text-xs">
-              Alerts triggered when cumulative sum exceeds decision interval h.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-lg border border-dashed border-border p-6 text-center">
-              <Bell className="mx-auto h-8 w-8 text-muted-foreground/60" />
-              <p className="mt-2 text-xs font-medium text-foreground">
-                Alert Inbox Ready for Milestone 10.5
-              </p>
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Target endpoint: GET /api/v1/alerts
-              </p>
-            </div>
-            <Button disabled className="w-full text-xs">
-              Filter Active Alerts (Milestone 10.5)
-            </Button>
-          </CardContent>
-        </Card>
+      {/* Main Alert List */}
+      <AlertList
+        laboratoryId={activeLabId}
+        onInspect={handleInspect}
+        onManage={handleManage}
+      />
 
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-primary" />
-              <CardTitle className="text-sm font-semibold">Lifecycle Management</CardTitle>
-            </div>
-            <CardDescription className="text-xs">
-              Transitions: new &rarr; acknowledged &rarr; investigating &rarr; resolved.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-lg border border-dashed border-border p-6 text-center">
-              <Filter className="mx-auto h-8 w-8 text-muted-foreground/60" />
-              <p className="mt-2 text-xs font-medium text-foreground">
-                Status Resolution Workflow Ready for Milestone 10.5
-              </p>
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Target endpoint: PATCH /api/v1/alerts/:id/status
-              </p>
-            </div>
-            <Button disabled variant="outline" className="w-full text-xs">
-              Manage Alert States (Milestone 10.5)
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Detail Dialog */}
+      <AlertDetailDialog
+        alert={inspectAlert}
+        open={inspectOpen}
+        onOpenChange={setInspectOpen}
+        onManageAction={handleManage}
+      />
+
+      {/* Action Dialog */}
+      <AlertActionDialog
+        alert={actionAlert}
+        open={actionOpen}
+        onOpenChange={setActionOpen}
+        onSuccess={handleActionSuccess}
+      />
     </div>
   );
 }
-
