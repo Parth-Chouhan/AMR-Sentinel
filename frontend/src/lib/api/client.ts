@@ -15,11 +15,13 @@ export class ApiError extends Error {
 }
 
 export type TokenProvider = () => string | null;
+export type UnauthorizedHandler = () => void;
 
 export class ApiClient {
   private baseUrl: string;
   private tokenProvider: TokenProvider | null = null;
   private token: string | null = null;
+  private onUnauthorizedHandler: UnauthorizedHandler | null = null;
 
   constructor(baseUrl?: string) {
     this.baseUrl = (baseUrl || process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
@@ -44,6 +46,10 @@ export class ApiClient {
 
   public setTokenProvider(provider: TokenProvider) {
     this.tokenProvider = provider;
+  }
+
+  public setOnUnauthorized(handler: UnauthorizedHandler) {
+    this.onUnauthorizedHandler = handler;
   }
 
   private getHeaders(customHeaders: Record<string, string> = {}, isJson = true): HeadersInit {
@@ -85,6 +91,11 @@ export class ApiClient {
     }
 
     if (!response.ok) {
+      // If 401 Unauthorized, notify registered session handler
+      if (response.status === 401 && this.onUnauthorizedHandler) {
+        this.onUnauthorizedHandler();
+      }
+
       let message = `Request failed with status ${response.status}`;
       let detail: string | unknown = message;
 
@@ -176,4 +187,3 @@ export class ApiClient {
 }
 
 export const apiClient = new ApiClient();
-

@@ -13,9 +13,12 @@ import {
   Settings,
   ShieldCheck,
   ChevronRight,
+  ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/providers/auth-provider";
+import { UserRole } from "@/types/api";
 
 interface NavItem {
   title: string;
@@ -23,6 +26,7 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
   exact?: boolean;
+  requiredRoles?: UserRole[];
 }
 
 const navItems: NavItem[] = [
@@ -56,16 +60,19 @@ const navItems: NavItem[] = [
     title: "Laboratories",
     href: "/laboratories",
     icon: Building2,
+    requiredRoles: [UserRole.GLOBAL_ADMIN, UserRole.LAB_DIRECTOR],
   },
   {
     title: "Settings",
     href: "/settings",
     icon: Settings,
+    requiredRoles: [UserRole.GLOBAL_ADMIN, UserRole.LAB_DIRECTOR],
   },
 ];
 
 export function Sidebar({ className }: { className?: string }) {
   const pathname = usePathname();
+  const { user } = useAuth();
 
   return (
     <aside
@@ -101,6 +108,12 @@ export function Sidebar({ className }: { className?: string }) {
               : pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
             const Icon = item.icon;
 
+            // Check if user has required role (if restricted)
+            const isRestricted =
+              item.requiredRoles &&
+              user &&
+              !item.requiredRoles.includes(user.role as UserRole);
+
             return (
               <Link
                 key={item.href}
@@ -109,6 +122,8 @@ export function Sidebar({ className }: { className?: string }) {
                   "group flex items-center justify-between rounded-md px-3 py-2 text-xs font-medium transition-colors",
                   isActive
                     ? "bg-primary/10 text-primary font-semibold"
+                    : isRestricted
+                    ? "text-muted-foreground/60 hover:bg-accent/50"
                     : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                 )}
               >
@@ -116,17 +131,26 @@ export function Sidebar({ className }: { className?: string }) {
                   <Icon
                     className={cn(
                       "h-4 w-4 shrink-0 transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground group-hover:text-accent-foreground"
+                      isActive
+                        ? "text-primary"
+                        : isRestricted
+                        ? "text-muted-foreground/50"
+                        : "text-muted-foreground group-hover:text-accent-foreground"
                     )}
                   />
                   <span>{item.title}</span>
                 </div>
-                {item.badge && (
-                  <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
-                    {item.badge}
-                  </Badge>
-                )}
-                {isActive && <ChevronRight className="h-3.5 w-3.5 text-primary opacity-80" />}
+                <div className="flex items-center gap-1.5">
+                  {isRestricted && (
+                    <ShieldAlert className="h-3 w-3 text-muted-foreground/50" />
+                  )}
+                  {item.badge && (
+                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4">
+                      {item.badge}
+                    </Badge>
+                  )}
+                  {isActive && <ChevronRight className="h-3.5 w-3.5 text-primary opacity-80" />}
+                </div>
               </Link>
             );
           })}
@@ -134,21 +158,19 @@ export function Sidebar({ className }: { className?: string }) {
       </div>
 
       {/* Footer / System Status */}
-      <div className="border-t border-border p-4">
+      <div className="border-t border-border p-4 space-y-2">
         <div className="rounded-lg border border-border/80 bg-background/50 p-3">
           <div className="flex items-center justify-between text-xs font-medium">
-            <span className="text-muted-foreground">Platform Engine</span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Online
+            <span className="text-muted-foreground">Role Scope</span>
+            <span className="font-mono text-[10px] font-semibold text-primary">
+              {user?.role || "GUEST"}
             </span>
           </div>
-          <div className="mt-2 text-[10px] text-muted-foreground font-mono">
-            FastAPI + PostgreSQL v18
+          <div className="mt-1 text-[10px] text-muted-foreground font-mono truncate">
+            Org: {user?.organization_id ? `${user.organization_id.slice(0, 8)}...` : "None"}
           </div>
         </div>
       </div>
     </aside>
   );
 }
-

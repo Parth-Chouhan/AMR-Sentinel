@@ -1,9 +1,25 @@
+"use client";
+
 import { Building2, Users, Shield, Plus } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/providers/auth-provider";
+import { canAdministerLaboratories } from "@/lib/auth/rbac";
+import { AccessDenied } from "@/components/auth/access-denied";
 
 export default function LaboratoriesPage() {
+  const { user } = useAuth();
+
+  if (user && !canAdministerLaboratories(user)) {
+    return (
+      <AccessDenied
+        title="Laboratory Administration Restricted"
+        description="Only Laboratory Directors and Global Administrators may manage laboratory profiles and organization membership."
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
@@ -55,7 +71,7 @@ export default function LaboratoriesPage() {
               <CardTitle className="text-sm font-semibold">RBAC Memberships</CardTitle>
             </div>
             <CardDescription className="text-xs">
-              User role assignments (lab_director, lab_analyst, viewer).
+              User role assignments (lab_director, lab_technician, network_epidemiologist).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -77,4 +93,3 @@ export default function LaboratoriesPage() {
     </div>
   );
 }
-

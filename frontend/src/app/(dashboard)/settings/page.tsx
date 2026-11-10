@@ -1,8 +1,24 @@
+"use client";
+
 import { Sliders, Database } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/providers/auth-provider";
+import { canAdministerLaboratories } from "@/lib/auth/rbac";
+import { AccessDenied } from "@/components/auth/access-denied";
 
 export default function SettingsPage() {
+  const { user } = useAuth();
+
+  if (user && !canAdministerLaboratories(user)) {
+    return (
+      <AccessDenied
+        title="Settings Restricted"
+        description="Only Laboratory Directors and Global Administrators may configure system algorithm defaults and surveillance settings."
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
@@ -70,8 +86,10 @@ export default function SettingsPage() {
               <span className="font-mono font-medium">/api/v1</span>
             </div>
             <div className="flex justify-between py-1.5">
-              <span className="text-muted-foreground">Client State</span>
-              <span className="font-mono text-emerald-600 dark:text-emerald-400 font-medium">Configured</span>
+              <span className="text-muted-foreground">Active Session</span>
+              <span className="font-mono text-emerald-600 dark:text-emerald-400 font-medium">
+                {user ? "Authenticated" : "Unauthenticated"}
+              </span>
             </div>
           </CardContent>
         </Card>
@@ -79,4 +97,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-

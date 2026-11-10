@@ -59,6 +59,14 @@ export interface TokenResponse {
   user: User;
 }
 
+export interface TokenPayload {
+  sub: string;
+  org_id: string;
+  role: string;
+  exp?: number;
+  iat?: number;
+}
+
 // ---------------------------------------------------------------------------
 // 2. Laboratories & References
 // ---------------------------------------------------------------------------
