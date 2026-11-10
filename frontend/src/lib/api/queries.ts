@@ -6,6 +6,11 @@ import {
   SurveillanceAlert,
   BaselineAssessment,
   DetectionRun,
+  ASTObservation,
+  MonthlyASTAggregate,
+  ASTIngestionJob,
+  Organism,
+  Antibiotic,
 } from "@/types/api";
 
 /**
@@ -33,6 +38,34 @@ export function useLaboratories() {
       return apiClient.get<Laboratory[]>("/laboratories");
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
+    retry: 1,
+  });
+}
+
+/**
+ * Organisms reference taxonomy dictionary query.
+ */
+export function useOrganisms() {
+  return useQuery<Organism[]>({
+    queryKey: ["references", "organisms"],
+    queryFn: async () => {
+      return apiClient.get<Organism[]>("/references/organisms");
+    },
+    staleTime: 15 * 60 * 1000, // 15 minutes
+    retry: 1,
+  });
+}
+
+/**
+ * Antibiotics reference agent dictionary query.
+ */
+export function useAntibiotics() {
+  return useQuery<Antibiotic[]>({
+    queryKey: ["references", "antibiotics"],
+    queryFn: async () => {
+      return apiClient.get<Antibiotic[]>("/references/antibiotics");
+    },
+    staleTime: 15 * 60 * 1000, // 15 minutes
     retry: 1,
   });
 }
@@ -94,3 +127,80 @@ export function useDetectionRuns(laboratoryId: string | null) {
   });
 }
 
+export interface ObservationQueryParams {
+  laboratoryId: string | null;
+  organismId?: string;
+  antibioticId?: string;
+  rawPhenotype?: string;
+  limit?: number;
+  offset?: number;
+}
+
+/**
+ * AST Observations query — server-side paginated and filtered transactional observations.
+ */
+export function useASTObservations(params: ObservationQueryParams) {
+  return useQuery<ASTObservation[]>({
+    queryKey: ["ast-observations", params],
+    queryFn: async () => {
+      if (!params.laboratoryId) return [];
+      return apiClient.get<ASTObservation[]>("/ast/observations", {
+        laboratory_id: params.laboratoryId,
+        organism_id: params.organismId || undefined,
+        antibiotic_id: params.antibioticId || undefined,
+        raw_phenotype: params.rawPhenotype || undefined,
+        limit: params.limit ?? 50,
+        offset: params.offset ?? 0,
+      });
+    },
+    enabled: Boolean(params.laboratoryId),
+    staleTime: 30 * 1000,
+    retry: 1,
+  });
+}
+
+export interface AggregateQueryParams {
+  laboratoryId: string | null;
+  organismId?: string;
+  antibioticId?: string;
+  yearMonth?: string;
+}
+
+/**
+ * Monthly AST Aggregates query — retrieves pre-aggregated surveillance rollups.
+ */
+export function useMonthlyAggregates(params: AggregateQueryParams) {
+  return useQuery<MonthlyASTAggregate[]>({
+    queryKey: ["monthly-aggregates", params],
+    queryFn: async () => {
+      if (!params.laboratoryId) return [];
+      return apiClient.get<MonthlyASTAggregate[]>("/ast/aggregates", {
+        laboratory_id: params.laboratoryId,
+        organism_id: params.organismId || undefined,
+        antibiotic_id: params.antibioticId || undefined,
+        year_month: params.yearMonth || undefined,
+      });
+    },
+    enabled: Boolean(params.laboratoryId),
+    staleTime: 60 * 1000,
+    retry: 1,
+  });
+}
+
+/**
+ * Ingestion Job report query — polls or fetches a specific batch upload / CSV processing job.
+ */
+export function useIngestionJob(jobId: string | null) {
+  return useQuery<ASTIngestionJob>({
+    queryKey: ["ingestion-job", jobId],
+    queryFn: async () => {
+      if (!jobId) throw new Error("Job ID required");
+      return apiClient.get<ASTIngestionJob>(`/ast/ingestion-jobs/${jobId}`);
+    },
+    enabled: Boolean(jobId),
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === "PENDING" || status === "PROCESSING" ? 2000 : false;
+    },
+  });
+}
