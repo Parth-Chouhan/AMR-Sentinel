@@ -22,6 +22,9 @@ data/external/ncbi/cache/
 # Environment files & secrets
 .env
 .env.local
+*.pem
+*.key
+*.crt
 
 # Local SQLite databases for testing
 *.db

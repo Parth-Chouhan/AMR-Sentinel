@@ -260,7 +260,17 @@ Run Alembic migrations to create the core schema (`organizations`, `users`, `lab
 alembic upgrade head
 ```
 
-#### 3. Launch Development Server
+#### 3. Seed Local Development Accounts
+Set local development passwords via environment variables and run the idempotent seed script (never reuse local development passwords in production):
+```powershell
+$env:AMR_DEV_ADMIN_PASSWORD = "your-local-admin-password"
+$env:AMR_DEV_DIRECTOR_PASSWORD = "your-local-director-password"
+
+.\.venv\Scripts\python.exe -m scripts.seed_dev
+```
+To target the PostgreSQL database configured in `TEST_DATABASE_URL`, pass `--postgres`.
+
+#### 4. Launch Development Server
 Start the Uvicorn ASGI server with live reloading:
 ```bash
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
