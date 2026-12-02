@@ -1,0 +1,23 @@
+# Local environments & secrets
+.env
+.env.local
+.venv/
+venv/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Tests, research artifacts, and documentation not needed at runtime
+tests/
+experiments/
+data/
+docs/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+frontend/.next/
+frontend/node_modules/
+frontend/tests/
+

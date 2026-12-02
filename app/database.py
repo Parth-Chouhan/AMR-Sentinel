@@ -5,6 +5,7 @@ Asynchronous database engine, session factory, and dependency injection.
 Supports PostgreSQL (asyncpg) and SQLite (aiosqlite) for testing.
 """
 
+import os
 from typing import AsyncGenerator
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -12,20 +13,27 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.pool import NullPool
 
 from app.config import settings
 
 # Engine configuration kwargs
-connect_args = {}
+engine_kwargs = {
+    "echo": settings.APP_DEBUG,
+    "future": True,
+}
 if settings.is_sqlite:
-    connect_args["check_same_thread"] = False
+    engine_kwargs["connect_args"] = {"check_same_thread": False}
+else:
+    engine_kwargs["pool_pre_ping"] = True
+    if os.environ.get("VERCEL") == "1":
+        # Serverless functions should avoid persistent connection pools per isolate
+        engine_kwargs["poolclass"] = NullPool
 
 # Create asynchronous SQLAlchemy engine
 engine: AsyncEngine = create_async_engine(
     settings.DATABASE_URL,
-    echo=settings.APP_DEBUG,
-    connect_args=connect_args,
-    future=True,
+    **engine_kwargs,
 )
 
 # Async session factory

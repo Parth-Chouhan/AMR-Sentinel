@@ -4,6 +4,7 @@ import { Sliders, Database } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/providers/auth-provider";
+import { apiClient } from "@/lib/api/client";
 import { canAdministerLaboratories } from "@/lib/auth/rbac";
 import { AccessDenied } from "@/components/auth/access-denied";
 
@@ -31,7 +32,7 @@ export default function SettingsPage() {
           </p>
         </div>
         <Badge variant="outline" className="font-mono text-xs w-fit">
-          Environment: Local Dev
+          Environment: {process.env.NODE_ENV === "production" ? "Production" : "Local Dev"}
         </Badge>
       </div>
 
@@ -78,8 +79,8 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-xs">
             <div className="flex justify-between py-1.5 border-b border-border/50">
-              <span className="text-muted-foreground">Target API Host</span>
-              <span className="font-mono font-medium">http://localhost:8000</span>
+              <span className="text-muted-foreground">Target API Base URL</span>
+              <span className="font-mono font-medium">{apiClient.getBaseUrl()}</span>
             </div>
             <div className="flex justify-between py-1.5 border-b border-border/50">
               <span className="text-muted-foreground">API Version Prefix</span>
